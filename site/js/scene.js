@@ -15,7 +15,7 @@ const R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high
 R.info.autoReset=false;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=THREE.AgXToneMapping;
 const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1.6,.08,220);cam.rotation.order='YXZ';
 const GR=['sky','work','warm','neon'];
-const MOOD={tag:{sky:1,sun:1,work:.25,warm:.35,neon:.5,ex:.6,gate:1},abend:{sky:.012,sun:0,work:0,warm:1,neon:.8,ex:1.75,gate:0},arbeit:{sky:.45,sun:0,work:1.5,warm:.3,neon:.3,ex:.35,gate:0},regen:{sky:.01,sun:0,work:.06,warm:.9,neon:1.1,ex:2,gate:1,rain:1}};
+const MOOD={tag:{sky:1,sun:1,work:.25,warm:.35,neon:.5,ex:.95,gate:1},abend:{sky:.012,sun:0,work:0,warm:1,neon:.8,ex:1.75,gate:0},arbeit:{sky:.45,sun:0,work:1.5,warm:.3,neon:.3,ex:.35,gate:0},regen:{sky:.01,sun:0,work:.06,warm:.9,neon:1.1,ex:2,gate:1,rain:1}};
 export const st={mood:'tag',k:{...MOOD.tag},phase:3,mode:'tour',edit:false,floor:'alle',removed:new Set(),gate:1};
 let mix={...st.k},dirty=true,envDirty=true;
 // ---------- Laden mit Fortschritt ----------
@@ -47,6 +47,7 @@ irradiance+=LM*rel;
 // ---------- Licht fuer Moebel ----------
 const sun=new THREE.DirectionalLight(0xffdbad,5);sun.position.copy(V(6,10,0)).add(V(-.62,-.48,.62).multiplyScalar(30));sun.target.position.copy(V(6,10,0));sun.castShadow=true;
 Object.assign(sun.shadow.camera,{left:-15,right:15,top:13,bottom:-13,near:4,far:62});sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0006;sun.shadow.normalBias=.025;S.add(sun,sun.target);
+const fill=new THREE.HemisphereLight(0xffffff,0xb09a86,.1);S.add(fill);
 const PL=[];const pl=(g,x,y,z,i,c,d=9)=>{const l=new THREE.PointLight(c,i,d,1.6);l.position.copy(V(x,y,z));l.userData={g,i};S.add(l);PL.push(l)};
 pl('work',3,5,4.1,34,0xfff2e0,11);pl('work',9.2,8,4.1,40,0xfff2e0,12);pl('warm',1.4,11.4,2.6,16,0xffa35c,6);pl('warm',10.5,11.2,2.6,16,0xffa35c,6);pl('warm',3,14.9,2.45,9,0xffa35c,6);pl('warm',9.3,15,2.45,8,0xffa35c,6);pl('warm',4,17,MZ+1.7,9,0xffa35c,7);
 // ---------- Himmel ----------
@@ -100,6 +101,7 @@ function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
 const rso=new ResizeObserver(size);rso.observe(stage);size();
 // ---------- Licht anwenden ----------
 function apply(){const k=mix;U.kS.value=k.sky;U.kW.value=k.work;U.kH.value=k.warm;U.kN.value=k.neon;sun.intensity=5*k.sun;sun.visible=k.sun>.02;
+ fill.intensity=k.sky*.38+k.work*.16+k.warm*.055;fill.color.setRGB(1,.98-.12*(1-Math.min(1,k.sky+k.work)),.96-.3*(1-Math.min(1,k.sky+k.work)));
  for(const l of PL)l.intensity=l.userData.i*k[l.userData.g]*.9;S.backgroundIntensity=k.sky*1.25;S.environmentIntensity=k.sky*1.1+.004;
  const e={E_work:[k.work,5],E_warm:[k.warm,9],E_neon:[k.neon,6]};for(const n in e)for(const m of EMIS[n])m.emissiveIntensity=Math.max(.015,Math.min(1,e[n][0]))*e[n][1];
  for(const m of glassM){m.envMapIntensity=k.sky*.9+.02;m.color.setScalar(k.sky<.1?.02:.8);m.opacity=k.sky<.1?.35:.1}
@@ -108,7 +110,7 @@ function apply(){const k=mix;U.kS.value=k.sky;U.kW.value=k.work;U.kH.value=k.war
  const g=H.gate;if(g){const s=Math.max(.02,1-st.gate);g.scale.y=g.userData.s0?g.userData.s0*s:s;g.position.y=4*(1-s);g.visible=s>.03}dirty=true}
 function probes(){const tm=R.toneMapping,vis=root.visible;R.toneMapping=THREE.NoToneMapping;root.visible=false;const au=S.environmentIntensity;R.shadowMap.needsUpdate=true;
  PROBE.forEach((p,i)=>{cc.position.copy(p);cc.update(R,S);const old=ENV[i];ENV[i]=PM.fromCubemap(cubeT.texture).texture;ENV[i].userData={};if(old)old.dispose?.()});
- root.visible=vis;R.toneMapping=tm;for(const m of mats.values())m.envMap=ENV[m.userData.z];
+ root.visible=vis;R.toneMapping=tm;for(const m of mats.values()){m.envMap=ENV[m.userData.z];m.envMapIntensity=1.5}
  for(const m of LMAT){m.envMap=ENV[0];m.envMapIntensity=1;const b=m.userData.box.value;b[0].copy(BOX[0][0]);b[1].copy(BOX[0][1]);b[2].copy(PROBE[0])}
  R.shadowMap.needsUpdate=true;envDirty=false;dirty=true}
 for(const m of LMAT)m.envMap=skyEnv;for(const m of LMAT)m.envMapIntensity=0;
@@ -184,6 +186,8 @@ function step(dt,now){
  if(dirty){dirty=false;R.info.reset();grade.uniforms.t.value=now%97;C.render(dt);labels();return true}}
 function loop(now){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;if(!seen||document.hidden)return;if(step(dt,now)){ft.push(dt);if(ft.length>45){const a=ft.reduce((x,y)=>x+y)/ft.length;ft=[];if(a>.036&&q>.6&&!window.WERK_TEST){q=Math.max(.6,q*.82);if(q<.9){ao.configuration.aoSamples=8}if(q<.7)smaa.enabled=false;size()}}}else ft=[]}
 try{const d=JSON.parse(localStorage.getItem('werk3-layout')||'null');if(d)loadLayout(d)}catch{}
+export const pickAt=(x,y)=>pick({clientX:x,clientY:y})?.userData.id;
+export const walkTest=(n,d=.05)=>{for(let i=0;i<n;i++)walk(d);return cam.position.toArray().map(v=>+v.toFixed(2)).join()};
 export const stats=()=>({calls:R.info.render.calls,tris:R.info.render.triangles,q});
 export const shot=(o={})=>{if(o.pos){st.mode='walk';fly=null;cam.position.copy(V(...o.pos));look.copy(V(...o.to));cam.fov=o.fov||66;cam.updateProjectionMatrix();cam.lookAt(look);syncYaw()}dirty=true;if(o.adv)step(o.adv,0);dirty=true;step(0,0)};
 export function start(){mix={...MOOD.tag};apply();setPhase(3);setMode('tour');setTour(0);if(calm){tt=.12;dirty=true}probes();probes();on.mix?.(st.k);requestAnimationFrame(loop)}
