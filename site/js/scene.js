@@ -24,6 +24,8 @@ const prog=(k,v)=>{got[k]=v;const p=Object.values(got).reduce((a,b)=>a+b,0)/3;$(
 const SIZE=window.WERK_SIZES||{};
 async function buf(u){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const n=SIZE[u]||12e6,rd=r.body.getReader(),c=[];let l=0;for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);l+=value.length;prog(u,Math.min(1,l/n))}prog(u,1);return new Blob(c).arrayBuffer()}
 const GL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),TL=new THREE.TextureLoader();
+// Texturen als <img> laden: fetch() auf blob:-Adressen ist in strengen Umgebungen gesperrt
+GL.register(p=>{p.textureLoader=new THREE.TextureLoader();return{name:"img"}});
 const lmTex=async(n,g)=>{const t=await TL.loadAsync(`assets/lm_${n}_${g}.webp`);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.channel=1;t.anisotropy=4;return t};
 // ---------- Material mit vier Lichtkarten ----------
 const U={kS:{value:1},kW:{value:0},kH:{value:0},kN:{value:0}},LMAT=[],EMIS={E_work:[],E_warm:[],E_neon:[]};
