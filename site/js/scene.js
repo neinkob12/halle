@@ -1,18 +1,22 @@
-import * as THREE from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
-import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import {SMAAPass} from 'three/addons/postprocessing/SMAAPass.js';
-import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {N8AOPass} from 'n8ao';
+import * as THREE from '../lib/three.js';
+import {GLTFLoader} from '../lib/GLTFLoader.js';
+import {MeshoptDecoder} from '../lib/meshopt_decoder.module.js';
+import {EffectComposer} from '../lib/EffectComposer.js';
+import {UnrealBloomPass} from '../lib/UnrealBloomPass.js';
+import {OutputPass} from '../lib/OutputPass.js';
+import {SMAAPass} from '../lib/SMAAPass.js';
+import {RenderPass} from '../lib/RenderPass.js';
+import {ShaderPass} from '../lib/ShaderPass.js';
+import {OrbitControls} from '../lib/OrbitControls.js';
+import {N8AOPass} from '../lib/n8ao.js';
 import {ITEMS,PHASES} from './data.js';
 import {PLANS} from './plans.js';
 const $=s=>document.querySelector(s),V=(x,y,z)=>new THREE.Vector3(x,z,-y); // Blender-Koordinaten rein, three raus
 const stage=$('#stage'),cv=$('#gl'),MZ=2.9,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',stencil:false});
+// Leichte Version fuer Handys und schwache Rechner: kleinere Texturen, weniger Effekte
+export const LITE=window.WERK_LITE??(matchMedia('(pointer:coarse)').matches||(navigator.deviceMemory||8)<=4);
+const neuR=o=>new THREE.WebGLRenderer({canvas:cv,antialias:false,stencil:false,...o});
+let R;try{R=neuR({powerPreference:LITE?'default':'high-performance'})}catch{try{R=neuR({powerPreference:'low-power'})}catch(e){throw Object.assign(e,{webgl:1})}}
 R.info.autoReset=false;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=THREE.AgXToneMapping;
 const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1.6,.08,220);cam.rotation.order='YXZ';
 const GR=['sky','work','warm','neon'];
@@ -23,7 +27,8 @@ let mix={...st.k},dirty=true,envDirty=true;
 const got={},tot={'assets/halle.glb':1,'assets/items.glb':1,lm:1};
 const prog=(k,v)=>{got[k]=v;const p=Object.values(got).reduce((a,b)=>a+b,0)/3;$('#bar i').style.width=(p*100).toFixed(0)+'%';$('#loadtxt').textContent=`Halle wird aufgebaut, ${(p*100).toFixed(0)} %`};
 const SIZE=window.WERK_SIZES||{};
-async function buf(u){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const n=SIZE[u]||12e6,rd=r.body.getReader(),c=[];let l=0;for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);l+=value.length;prog(u,Math.min(1,l/n))}prog(u,1);return new Blob(c).arrayBuffer()}
+const buf=u=>lade(u).catch(async()=>{await new Promise(r=>setTimeout(r,900));return lade(u)}); // ein zweiter Versuch bei Netzabbruch
+async function lade(u){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const n=SIZE[u]||12e6,rd=r.body.getReader(),c=[];let l=0;for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);l+=value.length;prog(u,Math.min(1,l/n))}prog(u,1);return new Blob(c).arrayBuffer()}
 const GL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),TL=new THREE.TextureLoader();
 // Texturen als <img> laden: fetch() auf blob:-Adressen ist in strengen Umgebungen gesperrt
 GL.register(p=>{p.textureLoader=new THREE.TextureLoader();return{name:"img"}});
@@ -71,7 +76,10 @@ for(const o of [...gh.scene.children]){H[o.name]=o;S.add(o);o.traverse(m=>{if(!m
 if(yardM){yardM.userData.r=yardM.roughnessMap}
 const zoneOf=p=>p.z>0?-1:p.z<-14?(p.y>2.5?3:p.x<6.2?1:2):0;
 const PROBE=[V(6,7.5,1.9),V(3,17,1.35),V(9.1,17,1.5),V(6,17,MZ+1.35)],BOX=[[V(0,20,0),V(12,0,5.6)],[V(0,20,0),V(6.4,14,2.7)],[V(6,20,0),V(12,14,2.7)],[V(0,20,MZ),V(12,0,5.8)]].map(b=>{const x=new THREE.Box3().setFromPoints(b);return[x.min,x.max]});
-const cubeT=new THREE.WebGLCubeRenderTarget(256,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),cc=new THREE.CubeCamera(.1,80,cubeT);const ENV=[];
+// Texturen vor dem Hochladen verkleinern
+if(LITE){const T=new Set();for(const g of[gh,gi])g.scene.traverse(o=>{if(o.isMesh)for(const m of[o.material].flat())for(const k in m)if(m[k]?.isTexture)T.add(m[k])});const F=new Map();
+ for(const t of T){const i=t.image;if(!i?.width||i.width<=256)continue;let c=F.get(i);if(!c){c=document.createElement('canvas');c.width=Math.max(1,i.width>>1);c.height=Math.max(1,i.height>>1);c.getContext('2d').drawImage(i,0,0,c.width,c.height);F.set(i,c)}t.image=c;t.needsUpdate=true}}
+const cubeT=new THREE.WebGLCubeRenderTarget(LITE?128:256,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),cc=new THREE.CubeCamera(.1,80,cubeT);const ENV=[];
 const items=[],byId={},root=new THREE.Group();S.add(root);const mats=new Map();
 const zoneMat=(m,z)=>{const k=m.uuid+z;if(!mats.has(k)){const c=m.clone();c.name=m.name;c.userData.z=z;c.envMap=ENV[z]||skyEnv;mats.set(k,c)}return mats.get(k)};
 for(const o of [...gi.scene.children]){const id=o.name.replace(/^I_/,''),d=ITEMS[id];if(!d){console.warn('ohne Daten',id);continue}
@@ -95,10 +103,10 @@ const rainN=2600,rg=new THREE.BufferGeometry(),rp=new Float32Array(rainN*6);for(
 const rain=new THREE.LineSegments(rg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0}},vertexShader:'uniform float t;varying float d;void main(){vec3 p=position;float id=float(gl_VertexID/2);p.y=mod(p.y-t*11.-fract(id*.618)*9.,9.);if(gl_VertexID%2==1)p.y+=0.;vec4 v=modelViewMatrix*vec4(p,1.);d=clamp(1.+v.z/26.,0.,1.);gl_Position=projectionMatrix*v;}',fragmentShader:'varying float d;void main(){gl_FragColor=vec4(.75,.82,.95,.16*d);}'}));rain.visible=false;rain.frustumCulled=false;S.add(rain);
 // ---------- Nachbearbeitung ----------
 const C=new EffectComposer(R,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType}));
-const ao=new N8AOPass(S,cam,4,4);Object.assign(ao.configuration,{aoRadius:.75,distanceFalloff:.5,intensity:2.6,gammaCorrection:false,halfRes:true,aoSamples:12,denoiseSamples:6,denoiseRadius:10});ao.configuration.color=new THREE.Color(0,0,0);C.addPass(ao);
+const ao=new N8AOPass(S,cam,4,4);Object.assign(ao.configuration,{aoRadius:.75,distanceFalloff:.5,intensity:2.6,gammaCorrection:false,halfRes:true,aoSamples:12,denoiseSamples:6,denoiseRadius:10});ao.configuration.color=new THREE.Color(0,0,0);if(LITE)C.insertPass(new RenderPass(S,cam),0);else C.addPass(ao);
 const bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.22,.65,1.4);C.addPass(bloom);C.addPass(new OutputPass());
 const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},t:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D tDiffuse;uniform float t;varying vec2 u;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23))+t)*43758.5);}void main(){vec3 c=texture2D(tDiffuse,u).rgb;c=mix(c,c*c*(3.-2.*c),.42);float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,1.12);vec2 d=u-.5;c*=1.-dot(d,d)*.42;c+=(h(gl_FragCoord.xy)-.5)*.012;gl_FragColor=vec4(c,1.);}'});C.addPass(grade);const smaa=new SMAAPass(4,4);C.addPass(smaa);
-let q=Math.min(devicePixelRatio||1,1.5),VW=0,VH=0;
+let q=Math.min(devicePixelRatio||1,LITE?1.25:1.5),VW=0,VH=0;
 export function offset(){const o=st.mode==='plan'&&VW>900&&$('#panel').classList.contains('open')?140:0;if(o)cam.setViewOffset(VW,VH,o,0,VW,VH);else cam.clearViewOffset();dirty=true}
 function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;VW=w;VH=h;cam.aspect=w/h;if(st.mode==='grund')fit();else offset();cam.updateProjectionMatrix();R.setPixelRatio(q);R.setSize(w,h,false);C.setPixelRatio(q);C.setSize(w,h);dirty=true}
 const rso=new ResizeObserver(size);rso.observe(stage);size();
@@ -274,7 +282,7 @@ function labels(){const g=st.mode==='grund',s=st.mode==='plan'||g;$('#labels').h
  for(const{e,a,h,b}of LBL){if(a.isVector3){const fx=e.className==='fix';e.hidden=fx?!g||h!==+st.ebene:g&&!!st.ebene;if(e.hidden)continue;pv.copy(a);if(g&&h===2)pv.x=G.quer?12.75:12.7}else{const o=byId[a],o2=b&&byId[b];e.hidden=!o.visible||g&&(o.position.y>2)!==!!st.ebene||sel===o;if(e.hidden)continue;pv.copy(o.position);if(o2?.visible)pv.add(o2.position).multiplyScalar(.5);if(!g)pv.y+=h}let[x,y]=px(pv.clone());if(!g&&y<150&&x<560){e.hidden=true;continue}if(g){for(let k=0;k<6;k++){const t=L.find(q=>Math.abs(q[0]-x)<(q[2]+e.offsetWidth)/2+2&&Math.abs(q[1]-y)<29);if(!t)break;y=t[1]+(y>VH*.6?-30:30)}L.push([x,y,e.offsetWidth])}if(g&&(y<116||y>VH-(VW<900?118:70))&&!st.ebene){e.hidden=true;continue}e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`}
  if(g)overlay()}
 // ---------- Schleife ----------
-let last=performance.now(),seen=true,ft=[],lastTxt=-1;const io=new IntersectionObserver(e=>seen=e[0].isIntersecting);io.observe(stage);const ez=t=>t*t*(3-2*t);
+let last=performance.now(),halt=false,seen=true,ft=[],lastTxt=-1;const io=new IntersectionObserver(e=>seen=e[0].isIntersecting);io.observe(stage);const ez=t=>t*t*(3-2*t);
 function step(dt,now){
  if(fade){fade.t=Math.min(1,fade.t+dt/1.1);const e=ez(fade.t);for(const k of['sky','sun','work','warm','neon','ex'])mix[k]=fade.a[k]+(fade.b[k]-fade.a[k])*e;st.gate=fade.g0+(fade.g1-fade.g0)*e;apply();R.shadowMap.needsUpdate=true;if(fade.t>=1){fade=null;envDirty=true}else if((fade.n=(fade.n||0)+1)%14===0)envDirty=true}
  rollStep(dt);if(envDirty&&!mute&&st.mode!=='grund')probes();
@@ -283,13 +291,14 @@ function step(dt,now){
  else if(st.mode==='walk')walk(dt);else if(st.mode==='plan')oc.update();
  if(rain.visible){rain.material.uniforms.t.value=now/1000%900;dirty=!calm||dirty}
  if(dirty&&!mute){dirty=false;R.info.reset();grade.uniforms.t.value=now%97;C.render(dt);labels();return true}}
-function loop(now){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;if(!seen||document.hidden)return;if(step(dt,now)){ft.push(dt);if(ft.length>45){const a=ft.reduce((x,y)=>x+y)/ft.length;ft=[];if(a>.036&&q>.6&&!window.WERK_TEST){q=Math.max(.6,q*.82);if(q<.9){ao.configuration.aoSamples=8}if(q<.7)smaa.enabled=false;size()}}}else ft=[]}
+function loop(now){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;if(!seen||halt||document.hidden)return;if(step(dt,now)){ft.push(dt);if(ft.length>45){const a=ft.reduce((x,y)=>x+y)/ft.length;ft=[];if(a>.036&&q>.6&&!window.WERK_TEST){q=Math.max(.6,q*.82);if(q<.9){ao.configuration.aoSamples=8}if(q<.7)smaa.enabled=false;size()}}}else ft=[]}
 try{const d=JSON.parse(localStorage.getItem('werk3-grundriss')||'null');if(d&&d.e)store={v:4,g:d.g!==false,a:['da','oben','weg'].includes(d.a)?d.a:'da',p:d.v>=2&&PLANS.some(p=>p.id===d.p)?d.p:'final',e:d.e};if(d&&d.e&&!(d.v>=4))for(const k in d.e)for(const i of['bett','shirtstange','film','fotoecke','leseecke','teppich2','pflanze3','tafel','leiter','sackkarre','werkwagen','bild1','bild2','bild3','hocker','pflanze1','regal_oben','kueche','picknick','grill','dart'])if(d.e[k]?.L)delete d.e[k].L[i]}catch{}
 base(store.p);put(store.e[store.p]||{});st.auto=store.a;st.green=store.g;if(!st.green)st.roll.fotoecke=rz.fotoecke=0;[ah,ad]=soll();hebe();rollen();items.forEach(rezone);
 export const pickAt=(x,y)=>pick({clientX:x,clientY:y})?.userData.id;
 let mute=false;export const tick=(n,d=.1)=>{mute=true;for(let i=0;i<n;i++)step(d,performance.now());mute=false;dirty=true};
 export const walkTest=(n,d=.05)=>{for(let i=0;i<n;i++)walk(d);return cam.position.toArray().map(v=>+v.toFixed(2)).join()};
 export const boxes=()=>items.map(o=>{const b=hbox.get(o),r=v=>+v.toFixed(2);return[o.userData.id,r(o.userData.home[0].x),r(-o.userData.home[0].z),r(o.userData.home[0].y),Math.round(o.userData.home[1]*57.296),r(b.min.x),r(b.max.x),r(-b.max.z),r(-b.min.z),r(b.min.y),r(b.max.y),o.userData.phase].join(' ')}).join('\n');
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();halt=true;on.weg?.()});
 export const stats=()=>({calls:R.info.render.calls,tris:R.info.render.triangles,q});
 export const shot=(o={})=>{if(o.pos){st.mode='walk';fly=null;cam.position.copy(V(...o.pos));look.copy(V(...o.to));cam.fov=o.fov||66;cam.updateProjectionMatrix();cam.lookAt(look);syncYaw()}dirty=true;if(o.adv)step(o.adv,0);dirty=true;step(0,0)};
 export const foto=(id,e,a='da')=>{st.auto=a;[ah,ad]=soll();base(id);items.forEach(rezone);st.phase=3;st.ebene=e;setMode('grund');fit(true);const n=[12.6,G.h][0];G.x=6;G.y=e?17:10;G.h=n;kam();showItems();dirty=true;step(0,0)};

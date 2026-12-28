@@ -6,8 +6,26 @@ const karten=PLANS.map((p,i)=>{let n=0;const z=[[],[]],leg=[];for(const[id,t,b]o
   let[u,q]=L;const W=e?30:14,near=()=>z[e].find(k=>Math.abs(k[0]-u)*100<W&&Math.abs(k[1]-q)*100<8.5);for(let k=near(),c=0;k&&c<6;k=near(),c++)q=k[1]+(q>.6||q>k[1]===false&&q>.5?-.09:.09);z[e].push([u,q,`<span class="zn" style="left:${Math.min(e?77:95.5,Math.max(e?23:4.5,u*100)).toFixed(1)}%;top:${(q*100).toFixed(1)}%"><b>${n}</b><span>${t}</span></span>`])}
  const li=(a,c)=>a.map(t=>`<li class="${c}">${t}</li>`).join('');
  return`<article data-p="${p.id}"><div><h3>${i?i+'. ':''}${p.n}</h3><p>${p.k}</p></div><p>${p.t}</p><div class="gr0"><img src="img/plan/${p.id}-0.webp" width="1632" height="1008" loading="lazy" alt="Grundriss ${p.n}, Erdgeschoss von oben">${z[0].map(k=>k[2]).join('')}</div><p class="leg">${leg.join(', ')}</p><div class="unt"><div><div class="gr1"><img src="img/plan/${p.id}-1.webp" width="496" height="1008" loading="lazy" alt="Grundriss ${p.n}, Zwischenebene von oben">${z[1].map(k=>k[2]).join('')}</div><p class="cap2">Zwischenebene</p></div><div style="display:grid;gap:14px;align-content:start"><ul>${li(p.g,'pro')+li(p.s,'con')}</ul><button type="button" class="wahl" data-wahl="${p.id}">In 3D ansehen</button></div></div></article>`});$('#final').innerHTML=karten[0].replace('</div><p class="leg">','</div><div class="gr0"><img src="img/plan/final-2.webp" width="1632" height="1008" loading="lazy" alt="Grundriss Final ohne Auto, Trainingsfläche auf dem Stellplatz"><span class="zn gross" style="left:22%;top:26%">Auto weg: Training</span></div><p class="leg">');$('#plaene').innerHTML=karten.slice(1).join('');
-let W;try{W=await import('./scene.js')}catch(e){console.error(e);$('#load').classList.add('err');$$('.wahl').forEach(b=>b.hidden=true);$('#loadtxt').textContent='Die 3D-Ansicht konnte hier nicht starten. Bitte in Chrome, Edge oder Safari mit aktivem WebGL öffnen. Grundrisse, Bilder und Plan unten funktionieren trotzdem.'}
-if(W){const {on,st}=W;
+// ---------- Start mit klarer Hilfe, falls etwas klemmt ----------
+const merk={get:()=>{try{return sessionStorage.getItem('werk3-lauf')}catch{return null}},set:v=>{try{v?sessionStorage.setItem('werk3-lauf',v):sessionStorage.removeItem('werk3-lauf')}catch{}}};
+const TIPP='<p>Dein Browser darf die Grafikkarte gerade nicht nutzen. Für das frei begehbare 3D-Modell so einschalten:</p><ol><li>Chrome oder Edge: Einstellungen, dann „System“</li><li>„Grafikbeschleunigung verwenden“ einschalten</li><li>Browser ganz schließen und neu öffnen</li></ol><p>Auf dem Handy hilft meist: Link kopieren und direkt in Chrome oder Safari öffnen, nicht in einer anderen App. Auf Firmen- und Schulrechnern ist es oft gesperrt.</p>';
+const G={
+ webgl:TIPP,
+ langsam:'<p>Dein Gerät müsste das 3D-Modell ohne Grafikkarte berechnen. Das kann stark ruckeln. Du kannst es trotzdem starten.</p>'+TIPP,
+ absturz:'<p>Beim letzten Versuch wurde das 3D-Modell mittendrin beendet, wahrscheinlich war der Speicher voll. Schließ andere Tabs, dann klappt es oft.</p>',
+ netz:'<p>Ein Teil des 3D-Modells konnte nicht laden. Meist liegt das an der Internetverbindung. Versuch es einfach nochmal.</p>',
+ fehler:'<p>Das 3D-Modell konnte auf diesem Gerät nicht starten. Versuch es nochmal oder nimm ein anderes Gerät.</p>'};
+function grafik(){ // was kann dieser Browser?
+ try{const c=document.createElement('canvas').getContext('webgl2');if(!c)return'webgl';const i=c.getExtension('WEBGL_debug_renderer_info'),n=String(c.getParameter(i?i.UNMASKED_RENDERER_WEBGL:c.RENDERER));c.getExtension('WEBGL_lose_context')?.loseContext();return/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n)&&!window.WERK_TEST?'langsam':''}catch{return'webgl'}}
+let versuch=0;
+const hilfe=(grund,knopf='Nochmal versuchen')=>{$('#load').hidden=false;$('#load').classList.add('err');$$('.wahl').forEach(b=>b.hidden=true);$('#loadtxt').textContent='Der 3D-Rundgang braucht kurz deine Hilfe.';$('#hilfe').innerHTML=G[grund];$('#hilfe').hidden=false;$('#start3d').textContent=knopf;$('#start3d').hidden=false};
+async function lade3d(){$('#load').classList.remove('err');$('#hilfe').hidden=$('#start3d').hidden=true;$('#load').hidden=false;$('#loadtxt').textContent='Halle wird aufgebaut';merk.set('laedt');let W;
+ try{W=await import('./scene.js'+(versuch++?'?v='+versuch:''))}
+ catch(e){console.error(e);merk.set();hilfe(e.webgl?'webgl':/fetch|network|load|import|\.glb|\.json/i.test(String(e?.message||e?.type||e))?'netz':'fehler');return}
+ $$('.wahl').forEach(b=>b.hidden=false);los(W);setTimeout(()=>merk.set(),8000)}
+$('#start3d').onclick=()=>window.WERK?location.reload():lade3d();
+addEventListener('pagehide',()=>merk.set());
+function los(W){const {on,st}=W;
  const press=(sel,k,v)=>$$(sel).forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===String(v)));
  $('#plansel').innerHTML=PLANS.map((p,i)=>`<option value="${p.id}">${i?i+'. ':''}${p.n}</option>`).join('');
  const sprung=()=>$$('[data-view]').forEach(b=>b.hidden=!W.hat(b.dataset.view));
@@ -43,5 +61,8 @@ if(W){const {on,st}=W;
  $('#full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():$('#stage').requestFullscreen?.();p?.catch?.(()=>{})};
  $('#panelbtn').onclick=()=>{const o=$('#panel').classList.toggle('open');$('#panelbtn').setAttribute('aria-expanded',o);W.offset()};
  if(innerWidth<900){$('#panel').classList.remove('open');$('#panelbtn').setAttribute('aria-expanded','false')}
- W.start();on.auto(st.auto);$('#load').remove();window.WERK=W;
+ on.weg=()=>hilfe('absturz','Neu laden');
+ W.start();on.auto(st.auto);$('#load').hidden=true;window.WERK=W;
 }
+const g=grafik()||(merk.get()?'absturz':'');merk.set();
+if(g)hilfe(g,g==='webgl'?'Nochmal versuchen':'3D trotzdem starten');else lade3d();
