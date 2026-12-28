@@ -24,15 +24,23 @@ const MOOD={tag:{sky:1,sun:1,work:.25,warm:.35,neon:.5,ex:.95,gate:1},abend:{sky
 export const st={mood:'tag',k:{...MOOD.tag},phase:3,mode:'tour',edit:false,floor:'alle',plan:'final',ebene:0,auto:'da',green:true,roll:{roll1:0,roll2:0,dunkel:0,fotoecke:1},removed:new Set(),gate:1};
 let mix={...st.k},dirty=true,envDirty=true;
 // ---------- Laden mit Fortschritt ----------
-const got={},tot={'assets/halle.glb':1,'assets/items.glb':1,lm:1};
-const prog=(k,v)=>{got[k]=v;const p=Object.values(got).reduce((a,b)=>a+b,0)/3;$('#bar i').style.width=(p*100).toFixed(0)+'%';$('#loadtxt').textContent=`Halle wird aufgebaut, ${(p*100).toFixed(0)} %`};
-const SIZE=window.WERK_SIZES||{};
-const buf=u=>lade(u).catch(async()=>{await new Promise(r=>setTimeout(r,900));return lade(u)}); // ein zweiter Versuch bei Netzabbruch
-async function lade(u){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const n=SIZE[u]||12e6,rd=r.body.getReader(),c=[];let l=0;for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);l+=value.length;prog(u,Math.min(1,l/n))}prog(u,1);return new Blob(c).arrayBuffer()}
+const got={lm:0,halle:0,items:0},WER={lm:1.6,halle:9.1,items:16.5}; // Gewicht in MB
+const prog=(k,v)=>{got[k]=v;let p=0,g=0;for(const n in WER){p+=got[n]*WER[n];g+=WER[n]}$('#bar i').style.width=(p/g*100).toFixed(0)+'%';$('#loadtxt').textContent=`Halle wird aufgebaut, ${(p/g*100).toFixed(0)} %`};
+const warte=t=>new Promise(r=>setTimeout(r,t));
+// Datei holen, bei Abbruch oder Haenger bis zu fuenfmal neu versuchen
+async function hol(u){let f;for(let i=0;i<5;i++){if(i)await warte(500*2**i);const c=new AbortController(),t=setTimeout(()=>c.abort(),i<2?30000:75000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}catch(e){f=e}finally{clearTimeout(t)}}throw Error(`Laden fehlgeschlagen: ${u} (${f?.name} ${f?.message})`)}
+// Fertige Teile bleiben liegen, ein neuer Versuch macht dort weiter
+const DA=window.WERK_TEILE??=new Map();
+const b64=t=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(t);const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+const TL_=hol('assets/teile/liste.json');TL_.catch(()=>{});
+async function buf(n){const{h,k,b,n:gr}=(await TL_)[n],aus=new Uint8Array(b);let i=0,ok=0;
+ const arbeit=async()=>{while(i<k){const j=i++,u=`assets/teile/${n}-${h}-${j}.json`;if(!DA.has(u))DA.set(u,b64((await hol(u)).d));aus.set(DA.get(u),j*gr);prog(n,++ok/k)}};
+ await Promise.all([arbeit(),arbeit(),arbeit()]);return aus.buffer}
 const GL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),TL=new THREE.TextureLoader();
 // Texturen als <img> laden: fetch() auf blob:-Adressen ist in strengen Umgebungen gesperrt
 GL.register(p=>{p.textureLoader=new THREE.TextureLoader();return{name:"img"}});
-const lmTex=async(n,g)=>{const t=await TL.loadAsync(`assets/lm_${n}_${g}.webp`);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.channel=1;t.anisotropy=4;return t};
+const bild=async u=>{for(let i=0;;i++)try{return await TL.loadAsync(u)}catch{if(i>3)throw Error('Laden fehlgeschlagen: '+u);await warte(500*2**i)}};
+const lmTex=async(n,g)=>{const t=await bild(`assets/lm_${n}_${g}.webp`);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.channel=1;t.anisotropy=4;return t};
 // ---------- Material mit vier Lichtkarten ----------
 const U={kS:{value:1},kW:{value:0},kH:{value:0},kN:{value:0}},LMAT=[],EMIS={E_work:[],E_warm:[],E_neon:[]};
 const lfb=THREE.ShaderChunk.lights_fragment_begin.replace('( NUM_POINT_LIGHTS > 0 )','( 0 > 1 )');
@@ -59,12 +67,12 @@ const fill=new THREE.HemisphereLight(0xffffff,0xb09a86,.1);S.add(fill);
 const PL=[];const pl=(g,x,y,z,i,c,d=9)=>{const l=new THREE.PointLight(c,i,d,1.6);l.position.copy(V(x,y,z));l.userData={g,i};S.add(l);PL.push(l)};
 pl('work',3,5,4.1,34,0xfff2e0,11);pl('work',9.2,8,4.1,40,0xfff2e0,12);pl('warm',1.4,11.4,2.6,16,0xffa35c,6);pl('warm',10.5,11.2,2.6,16,0xffa35c,6);pl('warm',3,14.9,2.45,9,0xffa35c,6);pl('warm',9.3,15,2.45,8,0xffa35c,6);pl('warm',4,17,MZ+1.7,9,0xffa35c,7);
 // ---------- Himmel ----------
-const skyT=await TL.loadAsync('assets/sky.jpg');skyT.mapping=THREE.EquirectangularReflectionMapping;skyT.colorSpace=THREE.SRGBColorSpace;S.background=skyT;
+const skyT=await bild('assets/sky.jpg');skyT.mapping=THREE.EquirectangularReflectionMapping;skyT.colorSpace=THREE.SRGBColorSpace;S.background=skyT;
 const PM=new THREE.PMREMGenerator(R),skyEnv=PM.fromEquirectangular(skyT).texture;S.environment=skyEnv;
 prog('lm',.1);
 // ---------- Aufbau ----------
-const meta=await(await fetch('assets/lm.json')).json();const LT={};let nl=0;
-const [gh,gi]=await Promise.all([buf('assets/halle.glb').then(b=>GL.parseAsync(b,'')),buf('assets/items.glb').then(b=>GL.parseAsync(b,'')),
+const meta=await hol('assets/lm.json');const LT={};let nl=0;
+const [gh,gi]=await Promise.all([buf('halle').then(b=>GL.parseAsync(b,'')),buf('items').then(b=>GL.parseAsync(b,'')),
  ...['floor','shell','struct'].flatMap(n=>GR.map(async g=>{(LT[n]??={})[g]=await lmTex(n,g);prog('lm',.1+.9*(++nl)/12)}))]);
 const H={},cut=[],glassM=[];let yardM;
 for(const o of [...gh.scene.children]){H[o.name]=o;S.add(o);o.traverse(m=>{if(!m.isMesh)return;const n=m.material.name;m.receiveShadow=true;m.castShadow=!/glass|E_/.test(n);
@@ -302,4 +310,4 @@ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();halt=true;on.weg?.
 export const stats=()=>({calls:R.info.render.calls,tris:R.info.render.triangles,q});
 export const shot=(o={})=>{if(o.pos){st.mode='walk';fly=null;cam.position.copy(V(...o.pos));look.copy(V(...o.to));cam.fov=o.fov||66;cam.updateProjectionMatrix();cam.lookAt(look);syncYaw()}dirty=true;if(o.adv)step(o.adv,0);dirty=true;step(0,0)};
 export const foto=(id,e,a='da')=>{st.auto=a;[ah,ad]=soll();base(id);items.forEach(rezone);st.phase=3;st.ebene=e;setMode('grund');fit(true);const n=[12.6,G.h][0];G.x=6;G.y=e?17:10;G.h=n;kam();showItems();dirty=true;step(0,0)};
-export function start(){mix={...MOOD.tag};apply();setPhase(3);setMode('tour');setTour(0);save();if(calm){tt=.12;dirty=true}probes();probes();on.mix?.(st.k);requestAnimationFrame(loop)}
+export function start(){DA.clear();mix={...MOOD.tag};apply();setPhase(3);setMode('tour');setTour(0);save();if(calm){tt=.12;dirty=true}probes();probes();on.mix?.(st.k);requestAnimationFrame(loop)}

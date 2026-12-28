@@ -13,15 +13,15 @@ const G={
  webgl:TIPP,
  langsam:'<p>Dein Gerät müsste das 3D-Modell ohne Grafikkarte berechnen. Das kann stark ruckeln. Du kannst es trotzdem starten.</p>'+TIPP,
  absturz:'<p>Beim letzten Versuch wurde das 3D-Modell mittendrin beendet, wahrscheinlich war der Speicher voll. Schließ andere Tabs, dann klappt es oft.</p>',
- netz:'<p>Ein Teil des 3D-Modells konnte nicht laden. Meist liegt das an der Internetverbindung. Versuch es einfach nochmal.</p>',
+ netz:'<p>Ein Teil des 3D-Modells ist nicht angekommen. Tipp auf „Nochmal versuchen“, es geht dort weiter, wo es aufgehört hat.</p>',
  fehler:'<p>Das 3D-Modell konnte auf diesem Gerät nicht starten. Versuch es nochmal oder nimm ein anderes Gerät.</p>'};
 function grafik(){ // was kann dieser Browser?
  try{const c=document.createElement('canvas').getContext('webgl2');if(!c)return'webgl';const i=c.getExtension('WEBGL_debug_renderer_info'),n=String(c.getParameter(i?i.UNMASKED_RENDERER_WEBGL:c.RENDERER));c.getExtension('WEBGL_lose_context')?.loseContext();return/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n)&&!window.WERK_TEST?'langsam':''}catch{return'webgl'}}
 let versuch=0;
-const hilfe=(grund,knopf='Nochmal versuchen')=>{$('#load').hidden=false;$('#load').classList.add('err');$$('.wahl').forEach(b=>b.hidden=true);$('#loadtxt').textContent='Der 3D-Rundgang braucht kurz deine Hilfe.';$('#hilfe').innerHTML=G[grund];$('#hilfe').hidden=false;$('#start3d').textContent=knopf;$('#start3d').hidden=false};
+const hilfe=(grund,knopf='Nochmal versuchen',e)=>{$('#load').hidden=false;$('#load').classList.add('err');$$('.wahl').forEach(b=>b.hidden=true);$('#loadtxt').textContent='Der 3D-Rundgang braucht kurz deine Hilfe.';$('#hilfe').innerHTML=G[grund];if(e){const c=document.createElement('p');c.className='tech';c.textContent='Technische Info für den Screenshot: '+String(e.message||e.type||e).slice(0,220);$('#hilfe').append(c)}$('#hilfe').hidden=false;$('#start3d').textContent=knopf;$('#start3d').hidden=false};
 async function lade3d(){$('#load').classList.remove('err');$('#hilfe').hidden=$('#start3d').hidden=true;$('#load').hidden=false;$('#loadtxt').textContent='Halle wird aufgebaut';merk.set('laedt');let W;
  try{W=await import('./scene.js'+(versuch++?'?v='+versuch:''))}
- catch(e){console.error(e);merk.set();hilfe(e.webgl?'webgl':/fetch|network|load|import|\.glb|\.json/i.test(String(e?.message||e?.type||e))?'netz':'fehler');return}
+ catch(e){console.error(e);merk.set();hilfe(e.webgl?'webgl':/fetch|network|load|laden|import/i.test(String(e?.message||e?.type||e))?'netz':'fehler','Nochmal versuchen',e);return}
  $$('.wahl').forEach(b=>b.hidden=false);los(W);setTimeout(()=>merk.set(),8000)}
 $('#start3d').onclick=()=>window.WERK?location.reload():lade3d();
 addEventListener('pagehide',()=>merk.set());
