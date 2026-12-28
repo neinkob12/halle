@@ -1,5 +1,4 @@
 import * as THREE from '../lib/three.js';
-import {GLTFLoader} from '../lib/GLTFLoader.js';
 import {MeshoptDecoder} from '../lib/meshopt_decoder.module.js';
 import {EffectComposer} from '../lib/EffectComposer.js';
 import {UnrealBloomPass} from '../lib/UnrealBloomPass.js';
@@ -11,6 +10,7 @@ import {OrbitControls} from '../lib/OrbitControls.js';
 import {N8AOPass} from '../lib/n8ao.js';
 import {ITEMS,PHASES} from './data.js';
 import {PLANS} from './plans.js';
+const GP='three@0.170.0/examples/jsm/loaders/GLTFLoader.js',{GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/'+GP).catch(()=>import('https://unpkg.com/'+GP)); // zweiter Server als Reserve
 const $=s=>document.querySelector(s),V=(x,y,z)=>new THREE.Vector3(x,z,-y); // Blender-Koordinaten rein, three raus
 const stage=$('#stage'),cv=$('#gl'),MZ=2.9,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Leichte Version fuer Handys und schwache Rechner: kleinere Texturen, weniger Effekte
