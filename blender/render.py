@@ -7,10 +7,10 @@ MOOD = {'tag': dict(sky=1.0, sun=1, work=.25, warm=.35, neon=.5), 'arbeit': dict
 # name: (kamera, ziel, brennweite, stimmung, belichtung, phase)
 VIEW = {
  'totale': ((6.6,.5,1.75),(5.4,14,1.75),17,'tag',.6,3), 'abend': ((7.2,3.6,1.65),(4.2,14,1.9),20,'abend',1.7,3),
- 'lounge': ((4.55,14.45,1.5),(2.2,19.2,.95),18,'abend',1.6,3), 'werkstatt': ((3.9,9.15,1.6),(.55,12.1,1.1),20,'tag',1.0,3),
- 'textil': ((7.4,8.9,1.6),(11.8,11.8,1.05),21,'arbeit',.3,3), 'ebene': ((4.2,14.6,4.55),(9.9,19.6,3.75),19,'tag',.7,3),
+ 'lounge': ((4.55,14.45,1.5),(2.2,19.2,.95),18,'abend',1.6,3), 'werkstatt': ((4.75,13.4,1.75),(.6,10.5,1.1),20,'tag',1.0,3),
+ 'textil': ((7.4,8.9,1.6),(11.8,11.8,1.05),21,'arbeit',.3,3), 'setups': ((6.75,14.35,1.68),(9.7,17.0,.75),18,'arbeit',.5,3), 'rollwand': ((9.3,14.9,4.6),(3.6,17.3,4.0),19,'abend',1.9,3),
  'versand': ((7.6,5.4,1.6),(11.6,2.0,1.05),21,'arbeit',.3,3), 'regen': ((3.4,-7.5,1.5),(4.4,8,2.3),22,'regen',2.4,3),
- 'oben': ((6,10,33),(6,10,0),40,'arbeit',.5,3), 'schlaf': ((5.6,15.2,4.4),(1.6,19.6,3.2),20,'abend',1.7,3)}
+ 'oben': ((6,10,33),(6,10,0),40,'arbeit',.5,3), 'schlaf': ((4.55,14.65,4.45),(1.7,19.2,3.25),17,'abend',2.1,3)}
 S.render.engine = 'CYCLES'; C = S.cycles; C.samples = int(SP); C.use_denoising = True; C.denoiser = 'OPENIMAGEDENOISE'; C.adaptive_threshold = .03
 C.max_bounces = 8; C.diffuse_bounces = 5; C.transparent_max_bounces = 12; C.caustics_reflective = C.caustics_refractive = False; C.sample_clamp_indirect = 6
 S.render.threads_mode = 'AUTO'; S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'
@@ -27,6 +27,8 @@ for v in V.split(','):
         if o.type == 'LIGHT': o.data.energy = base[o.name]*k[o['g']]
     for m, g in em.items(): bpy.data.materials[m].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = eb[m]*max(.02, min(1, k[g]))
     S.world.node_tree.nodes['Background'].inputs[1].default_value = k['sky']
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and o.data.materials and o.data.materials[0] and o.data.materials[0].name in ('rolltuch', 'rollbar'): o.hide_render = v not in ('schlaf', 'rollwand')
     top = v == 'oben'
     for c in ('SHELL', 'HULL'): bpy.data.collections[c].hide_render = False
     if top:

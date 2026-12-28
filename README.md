@@ -10,3 +10,7 @@ Begehbares 3D-Modell einer Werkstatthalle mit Finanzrechner, Einkaufsliste, Rech
 
 Neue Lichtkarten sind nur nötig, wenn sich Wände, Stahlbau oder Lampen ändern. Möbel lassen sich allein neu exportieren.
 Preise und Mengen sind Schätzungen, der Rechtsteil ist keine Rechtsberatung.
+
+## Grundrisse
+
+`node tools/layouts.mjs --write` entwirft die zehn Aufteilungen, prüft sie (Überschneidungen, Wände, Stützen, Treppe, Höhe unter der Ebene, 56 cm Laufweg) und schreibt `site/js/plans.js`. Die erste Aufteilung ist auch der Standard für `blender/build.py`. `tools/plaene.cjs` erzeugt die Draufsichten für `site/img/plan` aus der laufenden 3D-Szene (braucht playwright, three und n8ao in `node_modules` neben dem Skript). Texte zu den Gegenständen stehen in `site/js/more.js`.

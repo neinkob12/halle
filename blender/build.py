@@ -450,13 +450,13 @@ for i in range(-24, 25): d.line((640+i*26, 430, 640+i*190, 720), fill=(190, 50, 
 for i in range(9): y = 430+int(290*(i/8)**2); d.line((0, y, 1280, y), fill=(190, 50, 90), width=2)
 d.polygon([(560,640),(600,560),(680,560),(720,640)], fill=(8,8,12)); d.polygon([(0,430),(180,330),(330,400),(470,430)], fill=(30,14,44)); d.polygon([(820,430),(980,340),(1130,300),(1280,430)], fill=(30,14,44)); d.rectangle((575,610,612,622), fill=(255,40,30)); d.rectangle((668,610,705,622), fill=(255,40,30))
 scr = pic('E_beamer', im, .9, 2.2); quad((-1.45,-.02,.75),(1.45,-.02,.75),(1.45,-.02,2.38),(-1.45,-.02,2.38), scr); box(0, 0, 1.565, 3.0, .025, 1.73, blk, .004)
-box(0, -3.9, 2.46, .34, .28, .12, white, .02); cyl(.09, -3.75, 2.46, .035, .04, screen, (90,0,0)); cyl(0, -3.9, 2.55, .015, .12, blk)
 box(0, -.2, .22, 2.6, .38, .4, oak, .006); 
 for i in range(4): box(-.97+i*.647, -.395, .22, .62, .015, .36, blk if i % 2 else oak, .003)
 ph('gaming_console', -.4, -.2, .42, 0, .9); ph('potted_plant_04', .95, -.2, .42); 
 for sx in (-1, 1):
     x = sx*1.62; box(x, -.2, .52, .26, .3, 1.04, blk, .008)
     for z, r in ((.28,.1),(.55,.1),(.8,.045)): cyl(x, -.352, z, r, .012, rub, (90,0,0), 40); lathe([(r*.98,0),(r*.6,-.02),(r*.25,-.028),(0,-.012)], x, -.36, z, grey).rotation_euler = (math.radians(-90),0,0); tube([(x+r*math.cos(a*math.pi/12), -.36, z+r*math.sin(a*math.pi/12)) for a in range(24)], .005, chrome, True, 2)
+item('projektor', 1, 3, 15.9); box(0, 0, 2.46, .34, .28, .12, white, .02); cyl(.09, .15, 2.46, .035, .04, screen, (90,0,0)); cyl(0, 0, 2.55, .015, .12, blk)
 item('boombox', 1, .35, 18.9, 0, 90); ph('WoodenTable_03', 0, 0, s=.8); ph('boombox', 0, 0, .575, 0, .85); 
 item('pflanze1', 1, 5.6, 19.4); ph('potted_plant_01', 0, 0, s=1.15)
 # Arbeitsplaetze
@@ -607,6 +607,20 @@ grass = mat('grass', (.07,.10,.035), .95); mesh('land', [(-90,-110,-.05),(110,-1
 box(6, -27, 3, 34, 8, 6, hull, 0, off=(0,0,0)); box(-24, 0, 2.6, 12, 30, 5.2, hull, 0, off=(0,0,0))
 for x in (-6, 0, 6, 12): box(x, -22.96, 1.9, 3.6, .1, 3.8, shutter, 0, off=(0,0,0))
 CUR = OUTC
+# Rollwaende: Gestell bleibt stehen, Tuch und Beschwerung fahren hoch
+rolltuch = mat('rolltuch', (.5,.43,.34), .95); rollbar = mat('rollbar', (.03,.03,.035), .5, .6)
+def rollwand(w, H=2.1):
+    for x in (-w/2, 0, w/2): box(x, 0, H/2, .05, .05, H, blk, .004); box(x, 0, .008, .16, .14, .016, blk, .003)
+    box(0, 0, H-.06, w, .13, .12, blk, .012)
+    for s in (-1, 1):
+        n = 48; ww = w/2-.07; x0 = s*w/4-ww/2; vs = []; fs = []
+        for i in range(n+1):
+            for z in (.045, H-.13): vs.append((x0+ww*i/n, .012*math.sin(i*.9)*math.cos(i*.23), z))
+        for i in range(n): a = i*2; fs += [(a, a+2, a+3, a+1)]
+        o = mesh('tuch', vs, fs, rolltuch); o.data.shade_smooth(); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .006
+        box(s*w/4, 0, .03, ww, .035, .04, rollbar, .006)
+item('roll1', 3, 4.95, 17, MZ, 90); rollwand(5.5)
+item('roll2', 3, 2.52, 14.3, MZ, 0); rollwand(4.7)
 item('grill', 2, 9.3, -3.2); ph('barrel_stove', 0, 0)
 item('picknick', 2, 10.6, -4.8, 0, 15) ; ph('wooden_picnic_table', 0, 0)
 for i, x in enumerate((8.6, 9.7, 10.8)): item('beet%d' % i, 2, x, -.7); ph('planter_box_01', 0, 0); ph('shrub_02', 0, 0, .25, i*80, .34, pick='_a')
@@ -621,4 +635,8 @@ l = bpy.data.lights.new('SUN', 'SUN'); l.energy = 5; l.angle = .009; l.color = (
 o.rotation_euler = Vector((-.62, -.48, .62)).to_track_quat('Z', 'Y').to_euler(); o['g'] = 'sun'
 bpy.context.view_layer.update()
 print('objects', len(bpy.data.objects), 'tris', sum(len(o.data.loop_triangles) or len(o.data.polygons)*2 for o in bpy.data.objects if o.type == 'MESH'))
+import json, pathlib
+_t = (pathlib.Path(__file__).parent/'../site/js/plans.js').read_text(); _p = json.loads(_t[_t.index('=[')+1:_t.rindex(';')])[0]['L']
+for _i, (_x, _y, _r, _e) in _p.items(): _o = bpy.data.objects['I_'+_i]; _o.location = (_x, _y, MZ if _e else 0); _o.rotation_euler = (0, 0, math.radians(_r))
+bpy.context.view_layer.update()
 bpy.ops.wm.save_as_mainfile(filepath=OUT, compress=False)
