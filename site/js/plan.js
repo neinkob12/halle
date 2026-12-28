@@ -1,4 +1,5 @@
-import {ITEMS,PHASES,EXTRA,PH} from './data.js';
+import {ITEMS as ALLE,PHASES,EXTRA,PH,SNIPE} from './data.js';
+const ITEMS=Object.fromEntries(Object.entries(ALLE).filter(([,d])=>!d.opt&&!d.dup));
 const $=s=>document.querySelector(s),eur=v=>(Math.round(v)<0?'−':'')+Math.abs(Math.round(v)).toLocaleString('de-DE')+' €',num=(v,d=1)=>v.toLocaleString('de-DE',{maximumFractionDigits:d});
 const KEY='werk3-plan';
 // Produkte: Verkaufspreis, variable Kosten je Stueck (Material, Gebuehren, Versand), Minuten, Stueck im Zielmonat
@@ -52,8 +53,14 @@ $('#shop').addEventListener('change',e=>{const g=e.target.dataset.g,p=e.target.d
 const HL=[['Bedburg-Hau, 260 m²',990,260],['Kleve, 500 m²',2400,500],['Heerlen, 200 m²',1083,200],['Viersen, 400 m² mit alter Hebebühne',2400,400],['Enschede, 200 m²',1250,200],['Venlo, 723 m²',5121,723],['Venlo, 175 m²',1650,175]];
 $('#hallen').innerHTML=HL.map(([n,m,q])=>`<div class="row"><span>${n}</span><i style="width:${m/q/9.5*100}%"></i><b>${(m/q).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})} €/m²</b><em>${eur(m)} im Monat</em></div>`).join('');
 // Galerie
-const B=[['totale','Blick vom Eingang'],['abend','Abend in der Halle'],['setups','Setups unten, neben Druck und Textil'],['lounge','Lounge unter der Ebene'],['werkstatt','Werkbank und Holz'],['textil','Textil und 3D-Druck'],['versand','Versand'],['schlaf','Rückzugsort oben, Rollwände unten'],['rollwand','Rollwände von der anderen Seite'],['regen','Regennacht im Hof']];
+const B=[['totale','Blick vom Eingang'],['gym','Auto weg: der Stellplatz wird zum Gym'],['werkstatt','Holz rechts, mit festen Absaugrohren'],['versand','Versandraum aus Schränken'],['setups','Zwei Setups und 3D-Druck unter der Ebene'],['textil','Zuschnitt und Textil'],['lounge','Lounge oben'],['film','Film-Setup, abgedunkelt'],['schlaf','Schlafplatz mit grünem Teppich'],['abend','Abend in der Halle'],['regen','Regennacht im Hof']];
 $('#gal').innerHTML=B.map(([f,t])=>`<figure id="b-${f}"><img src="img/${f}.webp" alt="${t}, berechnetes Bild" loading="lazy" width="1600" height="900"><figcaption>${t}</figcaption></figure>`).join('');
 const go=d=>{const g=$('#gal');g.scrollBy({left:d*g.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};$('#gp').onclick=()=>go(-1);$('#gn').onclick=()=>go(1);$('#gal').onkeydown=e=>{if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}if(e.key==='ArrowRight'){go(1);e.preventDefault()}};
 $('#gal').onclick=e=>{const i=e.target.closest('img');if(i){$('#lbi').src=i.src;$('#lbi').alt=i.alt;$('#lb').showModal()}};$('#lb').onclick=()=>$('#lb').close();
 shop();calc();
+
+// ---------- Sniping-Liste ----------
+let sn={};try{sn=JSON.parse(localStorage.getItem('werk3-snipe')||'{}')||{}}catch{}
+const snurl=(q,m)=>`https://www.kleinanzeigen.de/s-preis::${m}/${encodeURIComponent(q)}/k0`;
+$('#snipe').innerHTML=SNIPE.map(([q,n,m,g,a])=>`<li><div><h3>${n}</h3><p><strong>Guter Fund:</strong> ${g}</p><p>${a}</p></div><label>Höchstpreis<span><input type="number" inputmode="numeric" min="1" data-sn="${q}" value="${+sn[q]||m}"> €</span></label><a class="wahl" data-sl="${q}" target="_blank" rel="noopener" href="${snurl(q,+sn[q]||m)}">Jetzt suchen</a></li>`).join('');
+$('#snipe').addEventListener('input',e=>{const q=e.target.dataset.sn,v=Math.round(+e.target.value);if(!q||!(v>0))return;sn[q]=v;$(`[data-sl="${q}"]`).href=snurl(q,v);try{localStorage.setItem('werk3-snipe',JSON.stringify(sn))}catch{}});

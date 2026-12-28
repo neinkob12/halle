@@ -515,22 +515,12 @@ for i in range(6): box(-.62-i*.03, .1, 1.05+.08*(i%3), .045, .03, 2.1+.15*(i%3),
 # --- Phase 2: nach 6 Monaten ---
 item('saege', 2, 3.2, 10.9, 0, 0); box(0, 0, .45, .62, .6, .78, blue, .02); box(0, 0, .87, 1.0, .72, .04, alu, .006); box(.75, 0, .86, .5, .68, .03, alu, .004); box(-.0, 0, .892, .008, .32, .004, dark, 0); cyl(0, 0, .88, .13, .003, chrome, (0,90,0), 48, bev=0); box(0, .06, 1.06, .02, .3, .1, mat('guard', (.9,.6,.1), .1, alpha=.5), .008); box(.3, 0, .93, .05, .8, .08, alu, .004)
 tube([(-.55,-.4,.83),(1.05,-.4,.83)], .018, steel); box(0, -.32, .6, .16, .03, .1, dark, .006); cyl(-.03, -.34, .6, .02, .02, red, (90,0,0)); cyl(.04, -.34, .6, .016, .02, green, (90,0,0)); cyl(-.4, .0, .55, .08, .03, dark, (0,90,0)); cyl(0, .42, .35, .06, .25, grey, (90,0,0)); box(.35, -.1, .92, .12, .5, .035, oak, .002) if 0 else None
-item('absaugung', 2, 2.0, 8.75, 0, 0); box(0, 0, .12, .9, .5, .05, blue, .01); cyl(-.2, 0, .6, .2, .5, blue, (0,0,0)); cyl(-.2, 0, .3, .12, .3, dark); cyl(.2, 0, .55, .24, .75, mat('bag', (.7,.75,.78), .3, alpha=.55), n=32); cyl(.2, 0, .98, .245, .12, blue, n=32); cyl(.2, 0, 1.45, .24, .85, linen, n=32); tube([(-.2,0,.85),(-.2,0,1.3),(.4,.4,1.6),(1.1,1.2,1.0),(1.2,1.9,.35)], .055, grey, sm=True)
 item('bohrer', 2, .55, 9.1, 0, 90); ph('drill_press_01', 0, 0, .45, 0); box(0, 0, .22, .5, .6, .44, blk, .01)
 def pr(i, x, y): 
     item(i, 2, x, y, 0, -90); zs = shelf(1.5, .55, 1.95, 4); printer(-.36, zs[1], white); printer(.36, zs[1], green); printer(-.36, zs[2]+.0, red, False); spools(-.62, zs[3], 16); [cartons(3, 1.3, .4, zs[0], 9)]
 pr('druckfarm', 11.5, 6.75) 
 item('detailing', 2, .6, 2.1, 0, 90); ph('industrial_storage_cart', 0, 0, s=.6); ph('spray_paint_bottles', -.2, 0, .83, 0, 1.0); ph('lubricant_spray', .1, 0, .83, 20, 1.2)
 for i in range(4): box(.25, -.05, .84+i*.025, .22, .2, .022, [orange, mat('mf_blue',(.05,.2,.5),.98), yellow, mat('mf_blue')][i], .008)
-item('gym', 2, 9.4, 6.9, 0, 0)
-box(0, 0, .01, 2.2, 2.2, .02, rubber, 0)
-for sx in (-1, 1):
-    for y in (.1, .95): box(sx*.55, y, 1.1, .06, .06, 2.2, blk, .004)
-    box(sx*.55, .52, 2.17, .06, .85, .06, blk, .004); box(sx*.55, .52, .06, .06, .85, .06, blk, .004); box(sx*.55, -.0, 1.05, .05, .14, .05, steel, .004)
-box(0, .95, 2.17, 1.1, .06, .06, blk, .004); cyl(0, .1, 2.19, .016, 1.1, chrome, (0,90,0)); cyl(0, -.03, 1.09, .014, 2.1, chrome, (0,90,0))
-for sx in (-1, 1):
-    for k, (r, t) in enumerate(((.225,.05),(.225,.05),(.16,.03))): cyl(sx*(.78+k*.05), -.03, 1.09, r, t, [red, blue, rub][k], (0,90,0), 48, bev=.01)
-box(0, -.35, .42, .28, 1.2, .08, leather, .03, seg=4); box(0, .1, .2, .3, .06, .38, blk, .004); box(0, -.8, .2, .3, .06, .38, blk, .004); box(0, -.35, .33, .06, 1.1, .05, blk, .003)
 item('shirtstange', 2, 8.2, 12.9, 0, 0)
 for sx in (-1, 1): tube([(sx*.7,0,.05),(sx*.7,0,1.6)], .016, blk); tube([(sx*.7,-.25,.05),(sx*.7,.25,.05)], .016, blk)
 tube([(-.7,0,1.6),(.7,0,1.6)], .016, blk)
@@ -549,33 +539,11 @@ ph('plastic_crate_02', -.5, 0, zs[0]); ph('plastic_crate_02', .1, 0, zs[0]); ph(
 item('tafel', 2, 6.55, 7.9, 0, -20); ph('standing_chalkboard_01', 0, 0)
 
 # --- Phase 3: Vollausbau ---
-item('buehne', 3, 3, 3.6)
-for sx in (-1, 1):
-    box(sx*1.45, 0, 1.42, .28, .3, 2.84, red, .012); box(sx*1.45, 0, .012, .5, .6, .024, blk, .004); box(sx*1.29, 0, .22, .1, .34, .5, blk, .01)
-    for sy in (-1, 1): box(sx*1.0, sy*.42, .14, .09, .95, .08, blk, .008, (0,0,sx*sy*46)); cyl(sx*.68, sy*.74, .19, .06, .05, rub)
-box(1.45, .24, 1.5, .24, .18, .4, dark, .012); cyl(1.4, .34, 1.58, .02, .02, green, (90,0,0)); cyl(1.5, .34, 1.58, .02, .02, red, (90,0,0)); box(0, 0, 2.86, 2.9, .12, .06, red, .006); box(-1.45, .2, 1.35, .24, .14, .62, blk, .02)
-item('laser', 3, 8.75, 8.6, 0, 90); box(0, 0, .48, 1.35, .85, .75, grey, .02); box(0, 0, .95, 1.35, .85, .2, white, .02); box(0, -.05, 1.08, 1.05, .6, .05, mat('laserlid', (.9,.35,.05), .08, alpha=.6), .01, (6,0,0)); box(.52, -.33, 1.07, .22, .13, .03, screen, .006, (20,0,0)); cyl(.5, .3, 1.07, .03, .03, red); tube([(-.4,.42,.8),(-.4,.7,1.1),(-.5,.75,2.2),(-.5,.75,4.4)], .07, alu, sm=True)
-for sx in (-1, 1): [cyl(sx*.58, sy*.33, .05, .04, .05, rub, (90,0,0)) for sy in (-1, 1)]
 item('schweissen', 3, 1.0, 8.0-.05, 0, 180) if 0 else item('schweissen', 3, 1.45, 7.45, 0, 0)
 table(1.2, .7, .86, steel, .02, .07, m=blk); ph('portable_welding_cart', 1.0, .1, 0, 0, .8); box(-.3, 0, .2, .3, .5, .38, red, .02); tube([(-.3,-.2,.4),(-.1,-.45,.6),(.1,-.3,.88),(.25,0,.89)], .014, rub, sm=True); box(-.3, .1, .95, .2, .25, .18, dark, .05); box(-.3, -.027, .96, .13, .004, .08, green, .002)
 for i in range(3): box(.3, .1*i-.1, .88, .4, .03, .03, steel, .002, (0,0,i*17))
 for i in range(7): box(-.95+i*.33, .75, 1.05, .34, .006, 1.75, weldc, 0, (0,0,(-1)**i*6))
 tube([(-1.15,.75,0),(-1.15,.75,1.98),(1.25,.75,1.98),(1.25,.75,0)], .02, blk)
-item('billard', 3, 9.15, 16.1, 0, 90)
-box(0, 0, .78, 2.36, 1.24, .05, cloth, 0); 
-for sy in (-1, 1): box(0, sy*.71, .8, 2.62, .16, .11, oak, .015); box(0, sy*.615, .82, 2.3, .05, .04, cloth, .012)
-for sx in (-1, 1): box(sx*1.27, 0, .8, .16, 1.42, .11, oak, .015); box(sx*1.175, 0, .82, .05, 1.1, .04, cloth, .012)
-for x in (-1.17, 0, 1.17):
-    for sy in (-1, 1): cyl(x, sy*.62, .825, .062, .065, dark, bev=.01)
-box(0, 0, .62, 2.3, 1.2, .28, blk, .02)
-for sx in (-1, 1):
-    for sy in (-1, 1): box(sx*.95, sy*.45, .25, .16, .16, .5, blk, .02)
-BC = [(.85,.6,.02),(.03,.08,.5),(.6,.03,.02),(.15,.03,.3),(.85,.25,.02),(.02,.25,.1),(.3,.03,.05),(.01,.01,.01)]
-def ball(x, y, c): lathe([(max(.0001,.0286*math.sin(a*math.pi/10)), -.0286*math.cos(a*math.pi/10)) for a in range(11)], x, y, .834, mat('ball%d'%(int(sum(c)*1000)), c, .08), 20)
-k = 0
-for r_ in range(5):
-    for j in range(r_+1): ball(.55+r_*.05, (j-r_/2)*.058, BC[k % 8]); k += 1
-ball(-.6, .1, (.9,.88,.82)); o = cyl(-1.0, .22, .92, .007, 1.45, oak, (0,84,-14), 12, .012)
 item('kueche', 3, 8.2, 19.55, 0, 0)
 for i in range(4): box(-1.05+i*.7, .05, .47, .69, .56, .8, blk, .004); box(-1.05+i*.7, -.24, .47, .67, .02, .76, oak, .004, off=(i,0,0)); box(-1.05+i*.7, -.262, .82, .3, .012, .012, blk, .002)
 box(0, .03, .9, 2.86, .62, .04, plaster, .004); box(.5, .0, .915, .5, .4, .015, steel, .004); tube([(.5,.2,.92),(.5,.2,1.25),(.5,.02,1.27),(.5,0,1.18)], .012, blk, sm=True); ph('vintage_electric_kettle', -.2, .1, .92, 20, .8); ph('vintage_microwave', -.95, .1, .92, 0, .55)
@@ -588,13 +556,12 @@ for i in range(3): box(-.9+i*.9, 0, .04, .1, 2.1, .08, oak, .004)
 box(0, .1, .19, 1.6, 2.0, .16, linen, .05, seg=4); box(0, -.25, .285, 1.7, 1.3, .06, mat('blanket', (.2,.24,.2), .98), .028, (0,0,1), 4); box(-.4, .85, .32, .6, .38, .12, paper if 0 else mat('cotton', (.75,.72,.66), .95), .055, (8,0,3), 5); box(.4, .85, .32, .6, .38, .12, mat('cotton'), .055, (8,0,-4), 5); ph('industrial_pipe_lamp', 1.0, .85, .1, -30)
 item('regal_oben', 2, 5.95, 19.6, MZ, 0); ph('steel_frame_shelves_03', 0, 0, s=.88); ph('potted_plant_04', -.6, 0, .5, 0, 1.2); ph('wooden_crate_01', .5, 0, .93, 0, .7); ph('boombox', .45, 0, 2.02, 0, .7) if 0 else None
 item('leseecke', 2, .95, 15.3, MZ, 125); ph('mid_century_lounge_chair', 0, 0, s=.9); ph('industrial_coffee_table', .85, .1, 0, 0, .55); ph('desk_lamp_arm_01', .85, .1, .35, 200, .7)
-item('teppich2', 2, 1.9, 15.6, MZ); quad((-1.2,-.85,.012),(1.2,-.85,.012),(1.2,.85,.012),(-1.2,.85,.012), rug); box(0, 0, .005, 2.4, 1.7, .01, wool, 0)
 item('fotoecke', 2, 9.4, 16.3, MZ, 0)
-bp = [(-.0,.9,2.0)]; V = [(sx*1.05, y, z) for y, z in ((.9,2.05),(.9,1.2),(.9,.5),(.82,.2),(.6,.05),(.3,.012),(-.7,.01)) for sx in (-1, 1)]
-mesh('backdrop', V, [(2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(6)], mat('backdrop', (.55,.42,.33), .95), smooth=True); cyl(0, .92, 2.08, .03, 2.3, alu, (0,90,0))
+bp = [(-.0,.9,2.0)]; V = [(sx*.75, y, z) for y, z in ((.9,2.05),(.9,1.2),(.9,.5),(.82,.2),(.6,.05),(.3,.012),(-.7,.01)) for sx in (-1, 1)]
+mesh('backdrop', V, [(2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(6)], mat('backdrop', (.55,.42,.33), .95), smooth=True); cyl(0, .92, 2.08, .03, 1.7, alu, (0,90,0))
 for sx in (-1, 1):
-    cyl(sx*1.18, .92, 1.05, .014, 2.1, blk); [tube([(sx*1.18,.92,.35),(sx*1.18+.3*math.cos(a),.92+.3*math.sin(a),.01)], .01, blk) for a in (0, 2.1, 4.2)]
-cyl(1.25, -.9, .85, .012, 1.7, blk); [tube([(1.25,-.9,.35),(1.25+.35*math.cos(a),-.9+.35*math.sin(a),.01)], .01, blk) for a in (0, 2.1, 4.2)]; box(1.2, -.85, 1.75, .6, .12, .6, dark, .03, (20,0,-40)); box(1.16, -.795, 1.73, .54, .01, .54, paper, 0, (20,0,-40)); ph('wooden_stool_01', 0, .1)
+    cyl(sx*.88, .92, 1.05, .014, 2.1, blk); [tube([(sx*.88,.92,.35),(sx*.88+.3*math.cos(a),.92+.3*math.sin(a),.01)], .01, blk) for a in (0, 2.1, 4.2)]
+cyl(1.0, -.6, .85, .012, 1.7, blk); [tube([(1.0,-.6,.35),(1.0+.35*math.cos(a),-.6+.35*math.sin(a),.01)], .01, blk) for a in (0, 2.1, 4.2)]; box(.96, -.56, 1.75, .5, .12, .5, dark, .03, (20,0,-40)); box(.92, -.505, 1.73, .45, .01, .45, paper, 0, (20,0,-40)); ph('wooden_stool_01', 0, .1)
 item('pflanze3', 2, .6, 16.6, MZ); ph('potted_plant_01', 0, 0, s=1.1)
 item('matten', 3, 4.4, 19.3, MZ, 0)
 for i in range(3): cyl(0, 0, .11+i*.2, .1, .62, [green, mat('mat_sand', (.5,.4,.26), .95), wool][i], (0,90,0), 32)
@@ -621,6 +588,110 @@ def rollwand(w, H=2.1):
         box(s*w/4, 0, .03, ww, .035, .04, rollbar, .006)
 item('roll1', 3, 4.95, 17, MZ, 90); rollwand(5.5)
 item('roll2', 3, 2.52, 14.3, MZ, 0); rollwand(4.7)
+# Hebekissen-Rahmen (Quick-Jack): unter dem Auto aufgestellt und an der Wand geparkt
+jackrot = mat('jackrot', (.5,.05,.03), .35)
+def jackrahmen(cx, cy, cz, H, wand=False):
+    if wand:
+        for z in (0, .3):
+            box(cx, cy, cz+z, 1.78, .07, .24, blk, .008); box(cx, cy-.05, cz+z, 1.7, .05, .2, jackrot, .008)
+            for u in (-.7, 0, .7): box(cx+u, cy-.08, cz+z, .16, .02, .14, rub, .004)
+        for u in (-.6, .6): box(cx+u, cy+.04, cz+.12, .05, .06, .75, steel, .004); box(cx+u, cy-.06, cz-.14, .05, .2, .03, steel, .004)
+        return
+    for sx in (-1, 1):
+        x = cx+sx*.62; box(x, cy, .035, .28, 1.78, .06, blk, .008); box(x, cy, H-.035, .26, 1.74, .06, jackrot, .008)
+        for u in (-.55, .55): box(x, cy+u*.9, H-.0, .16, .2, .05, rub, .008)
+        a = math.degrees(math.atan2(H-.08, .55)); ln = math.hypot(H-.08, .55)
+        for u in (-.62, .12):
+            for v in (-.1, .1): box(x+v, cy+u+.27, H/2, .035, ln, .06, steel, .004, (a,0,0))
+        cyl(x, cy-.05, H*.45, .025, .7, chrome, (90-35,0,0))
+item('buehne', 2, 3, 3.6); jackrahmen(0, 0, 0, .52); box(1.35, .4, .17, .3, .4, .3, dark, .02); box(1.35, .4, .36, .2, .2, .06, jackrot, .01); tube([(1.25,.3,.06),(1.0,.2,.02),(.76,.1,.05)], .012, rub, sm=True); tube([(1.25,.45,.06),(.6,.9,.02),(-.4,.8,.02),(-.6,.4,.05)], .012, rub, sm=True)
+item('buehnewand', 2, .3, 2.5, 0, 90); jackrahmen(0, 0, .9, 0, True); box(0, .02, .45, .5, .28, .03, oak, .003); box(0, .0, .6, .4, .24, .26, dark, .02); box(0, 0, .75, .2, .16, .04, jackrot, .01); tube([(.1,-.05,.62),(.3,-.1,.5),(.42,-.03,.75),(.3,0,.86)], .012, rub, sm=True)
+# Wand-Gym: Rack klappt an die Wand
+item('gym', 2, .6, 7.2, 0, 90)
+box(0, -.33, .01, 2.4, 1.55, .02, rubber, 0); mirr = mat('spiegel', (.8,.82,.84), .03, 1)
+box(0, .43, 1.15, 1.0, .02, 1.9, blk, .004); box(0, .415, 1.15, .95, .008, 1.85, mirr, 0)
+for sx in (-1, 1):
+    box(sx*.62, .42, 1.15, .08, .04, 2.2, blk, .004); box(sx*.62, -.55, 1.1, .07, .07, 2.2, blk, .004)
+    for z in (2.1, .3): box(sx*.62, -.07, z, .05, .92, .06, blk, .004)
+    box(sx*.62, -.62, 1.02, .05, .12, .05, steel, .004)
+    for z, rr, m_ in ((.62,.225,red),(1.18,.225,blue),(1.62,.16,rub)): cyl(sx*.97, .4, z, .02, .16, steel, (90,0,0)); cyl(sx*.97, .37, z, rr, .07, m_, (90,0,0), 48, bev=.012)
+    for k, (rr, t) in enumerate(((.225,.05),(.16,.03))): cyl(sx*(.8+k*.05), -.64, 1.08, rr, t, [red, rub][k], (0,90,0), 48, bev=.01)
+cyl(0, -.55, 2.17, .017, 1.24, chrome, (0,90,0)); cyl(0, -.64, 1.08, .014, 2.1, chrome, (0,90,0))
+def bank(x, y, r=0):
+    c, s_ = math.cos(math.radians(r)), math.sin(math.radians(r)); P_ = lambda a, b: (x+a*c-b*s_, y+a*s_+b*c)
+    box(*P_(0,0), .42, .28, 1.2, .08, leather, .03, (0,0,r), 4); box(*P_(0,0), .34, .06, 1.1, .05, blk, .003, (0,0,r))
+    for b in (-.45, .45): box(*P_(0,b), .17, .06, .06, .3, blk, .004, (0,0,r)); box(*P_(0,b), .03, .45, .06, .05, blk, .004, (0,0,r))
+item('gymmatte', 2, 3, 3.6)
+for i in range(3):
+    for k in range(4): box(-1+i, -1.5+k, .012, .994, .994, .024, rubber, .003)
+bank(-.2, .3, 0)
+for i, (w_, m_) in enumerate(((.12, rub), (.105, red), (.09, blue))): lathe([(0,.03),(w_,.07),(w_*1.05,.13),(w_*.8,.2),(w_*.35,.235),(0,.235)], 1.15, -1.5+i*.4, .02, m_); tube([(1.15+math.cos(a*math.pi/8)*w_*.75, -1.5+i*.4, .24+math.sin(a*math.pi/8)*w_*.95) for a in range(9)], .013, chrome)
+for sx in (-1, 1):
+    for u in (-.09, .09): cyl(-.2+sx*.55+u, .3, .09, .07, .08, rub, (0,90,0), 8)
+    cyl(-.2+sx*.55, .3, .09, .015, .14, chrome, (0,90,0))
+cyl(1.15, 1.4, .12, .1, .7, green, (90,0,0), 32); lathe([(max(.0001,.17*math.sin(a*math.pi/12)), .17-.17*math.cos(a*math.pi/12)) for a in range(13)], .9, .5, .024, leather)
+# Absaugung: Zyklon mit Tonne statt Schlauchgewirr
+verz = mat('verzinkt', (.62,.64,.66), .34, .85); schieb = mat('schieber', (.75,.14,.06), .4)
+def spiro(a, b, r_=.075):
+    a, b = Vector(a), Vector(b); d = b-a; n = max(1, int(d.length/.16)); tube([tuple(a), tuple(b)], r_, verz, res=6); q = d.to_track_quat('Z', 'Y').to_euler(); q = [math.degrees(v) for v in q]
+    for i in range(n+1): c = a+d*(i/n); cyl(c.x, c.y, c.z, r_*1.06, .012, verz, q, 32, bev=.002)
+def bogen(a, b, c, r_=.075): tube([a, b, c], r_*1.02, verz, sm=True, res=6)
+item('absaugung', 2, 2, 8.75); box(0, 0, .05, .8, .62, .04, blk, .006)
+for sx in (-1, 1):
+    for sy in (-1, 1): box(sx*.37, sy*.28, .95, .035, .035, 1.8, blk, .003); cyl(sx*.37, sy*.28, .015, .025, .03, rub)
+for z in (.75, 1.83):
+    for sy in (-1, 1): box(0, sy*.28, z, .74, .03, .035, blk, .003)
+cyl(0, 0, .36, .24, .56, blue, n=40); cyl(0, 0, .65, .25, .03, steel, n=40); cyl(0, 0, .2, .245, .015, steel, n=40); cyl(0, 0, .5, .245, .015, steel, n=40)
+lathe([(.07,.66),(.08,.75),(.23,1.35),(.23,1.72),(0,1.72)], 0, 0, 0, verz, 40); cyl(0, 0, 1.9, .15, .34, dark, n=32); cyl(0, 0, 2.08, .16, .03, steel, n=32); cyl(-.27, .12, 1.25, .11, .9, linen, n=32); box(.3, -.29, 1.3, .16, .06, .22, dark, .01); cyl(.27, -.325, 1.34, .02, .02, green, (90,0,0)); cyl(.33, -.325, 1.34, .02, .02, red, (90,0,0)); spiro((.18,.12,1.6),(.18,.12,2.15))
+item('rohre', 2, 11.7, 8, 0, -90)
+Z_ = 2.78; spiro((.18,.1,2.1),(.18,.1,Z_-.12)); bogen((.18,.1,Z_-.14),(.18,.1,Z_),(.32,.1,Z_)); spiro((.3,.1,Z_),(2.75,.1,Z_)); spiro((.3,.1,Z_),(-1.0,.1,Z_))
+for x_, z_ in ((2.75, 1.45), (-1.0, 1.6)):
+    q = 1 if x_ > 0 else -1; bogen((x_,.1,Z_),(x_+q*.14,.1,Z_),(x_+q*.14,.1,Z_-.14)); spiro((x_+q*.14,.1,Z_-.12),(x_+q*.14,.1,z_), .055); box(x_+q*.14, .1, z_+.25, .15, .1, .05, schieb, .004); box(x_+q*.14, .02, z_-.04, .24, .2, .1, blk, .01)
+spiro((.9,.1,Z_),(.9,-2.6,Z_)); bogen((.9,-2.58,Z_),(.9,-2.74,Z_),(.9,-2.74,Z_-.16)); spiro((.9,-2.74,Z_-.14),(.9,-2.74,1.75)); box(.9, -2.74, 1.95, .19, .13, .05, schieb, .004); lathe([(.075,1.75),(.08,1.7),(.16,1.42),(.165,1.42),(.085,1.71)], .9, -2.74, 0, blk, 32)
+for y_ in (-.9, -2.3): cyl(.9, y_, 3.65, .005, 1.62, steel, bev=0); cyl(.9, y_, Z_, .083, .03, blk, (90,0,0), 32)
+for x_ in (-.7, .5, 1.6, 2.6): box(x_, .19, Z_, .04, .16, .04, blk, .003); cyl(x_, .1, Z_, .083, .03, blk, (0,90,0), 32)
+# Versandraum: guenstige Metallschraenke als Waende
+def schrank(n, offen):
+    for i in range(n):
+        x_ = (i-(n-1)/2)*.8; m_ = [mat('spind1', (.16,.2,.19), .45, .3), mat('spind2', (.5,.5,.48), .45, .3)][i % 2]
+        box(x_, .2, .98, .79, .02, 1.9, m_, .002)
+        for sx in (-1, 1): box(x_+sx*.385, 0, .98, .02, .42, 1.9, m_, .002)
+        for z in (.04, 1.92): box(x_, 0, z, .79, .42, .03, m_, .003)
+        if i in offen:
+            for z in (.45, .85, 1.25, 1.6): box(x_, 0, z, .76, .4, .02, m_, .001)
+            PO = [cartons(2, .7, .32, z, i*7+k) for k, z in enumerate((.06, .46, .86, 1.26))]
+        else:
+            for sx in (-1, 1): box(x_+sx*.196, -.205, .98, .385, .018, 1.84, m_, .004); box(x_+sx*.03, -.222, 1.0, .015, .02, .14, chrome, .003); [box(x_+sx*.2, -.216, 1.7+k*.035, .2, .004, .01, dark, 0) for k in range(4)]
+            box(x_-.2, -.216, 1.5, .16, .003, .07, paper, 0)
+item('schrank1', 1, 8.35, 2.2, 0, 90); schrank(3, (1,)); box(0, .222, .98, 2.38, .015, 1.86, ply, .002); text('VERSAND', 0, .236, 1.2, .34, white, (90,0,180))
+item('schrank2', 1, 10.9, 3.95); schrank(2, (0,)); box(0, .222, .98, 1.58, .015, 1.86, ply, .002)
+# Werktische: rollbar, zum Arbeiten und Handwerken
+def werktisch(i, x, y, r, k):
+    item(i, 1, x, y, 0, r); box(0, 0, .87, 1.8, .8, .05, oak, .006); box(0, 0, .25, 1.6, .62, .025, ply, .003)
+    for sx in (-1, 1):
+        for sy in (-1, 1): box(sx*.8, sy*.32, .47, .06, .06, .76, blk, .004); cyl(sx*.8, sy*.32, .045, .045, .035, rub, (0,90,0))
+        box(sx*.8, 0, .8, .05, .6, .05, blk, .003)
+    ph('metal_stool_02', -.4, -.62); ph('metal_stool_02', .42, -.6)
+    ph('plastic_crate_01', -.5, 0, .265, 90); ph('metal_tool_chest', .4, 0, .265, 0, .9)
+    if k: box(-.1, -.02, .898, .9, .6, .006, green, .001); ph('Drill_01', .6, .05, .895, 30, 1.0); box(-.2, .05, .91, .3, .22, .02, ply, .002, (0,0,12))
+    else: ph('bench_vice_01', .72, -.2, .895, 0, .8); ph('hand_plane_no4', -.5, .05, .895, 20); box(0, .1, .905, .7, .12, .02, oak, .002, (0,0,-6)); ph('desk_lamp_arm_01', -.75, .25, .895, 30, .8)
+werktisch('multi1', 9.4, 11.4, 0, 0); werktisch('multi2', 9.4, 12.2, 180, 1)
+# Gruener Teppich
+random.seed(5); im = Image.new('RGB', (600, 425)); d = ImageDraw.Draw(im)
+for y_ in range(425):
+    for x_ in range(0, 600, 2): v = random.uniform(.8, 1.15); d.line((x_, y_, x_+1, y_), fill=(int(38*v), int(74*v), int(52*v)))
+for m_, c_ in ((22, (196,184,150)), (34, (24,48,34))): d.rectangle((m_, m_, 600-m_, 425-m_), outline=c_, width=5)
+item('teppich2', 2, 1.9, 15.6, MZ); gr = pic('ruggruen', im, .98); quad((-1.2,-.85,.012),(1.2,-.85,.012),(1.2,.85,.012),(-1.2,.85,.012), gr); box(0, 0, .005, 2.4, 1.7, .01, wool, 0)
+# Verdunkelung vor allen fuenf Fenstern der Ebene; absolute Lage
+blend = mat('blendtuch', (.055,.055,.06), .95)
+item('dunkel', 2, 0, 0, MZ)
+for a_, b_ in ((1.05, 3.75), (4.65, 7.35), (8.25, 10.95)): box((a_+b_)/2, 19.86, 2.1, b_-a_+.04, .1, .1, blk, .01); box((a_+b_)/2, 19.9, 1.33, b_-a_, .008, 1.48, blend, 0)
+for x_ in (.14, 11.86): box(x_, 17.5, 2.1, .1, 4.04, .1, blk, .01); box(.1 if x_ < 1 else 11.9, 17.5, 1.33, .008, 4.0, 1.48, blend, 0)
+# Film-Setup
+desk('film', 1, 8.15, 19.35, 0, 0); box(0, .4, 1.2, 1.5, .05, .95, mat('filz', (.12,.13,.14), .98), .01)
+for i in range(-3, 4): box(i*.21, .37, 1.2, .17, .03, .88, mat('filz2', (.17,.2,.18), .98), .01)
+cyl(-.68, .3, 1.15, .014, .85, blk); tube([(-.68,.3,1.55),(-.5,.1,1.62),(-.05,-.2,1.62)], .012, blk); box(-.05, -.22, 1.57, .13, .09, .09, dark, .01); cyl(-.05, -.22, 1.5, .034, .07, dark)
+cyl(.72, .28, 1.2, .012, .95, blk); box(.72, .18, 1.66, .34, .04, .34, dark, .01, (-25,0,-20)); box(.713, .155, 1.65, .3, .01, .3, paper, 0, (-25,0,-20)); tube([(.5,.3,.76),(.5,.2,1.1),(.28,-.02,1.05)], .009, blk, sm=True); cyl(.26, -.04, 1.03, .026, .13, dark, (70,0,40))
 item('grill', 2, 9.3, -3.2); ph('barrel_stove', 0, 0)
 item('picknick', 2, 10.6, -4.8, 0, 15) ; ph('wooden_picnic_table', 0, 0)
 for i, x in enumerate((8.6, 9.7, 10.8)): item('beet%d' % i, 2, x, -.7); ph('planter_box_01', 0, 0); ph('shrub_02', 0, 0, .25, i*80, .34, pick='_a')

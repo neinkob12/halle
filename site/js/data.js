@@ -1,6 +1,19 @@
 // Alle Gegenstaende der Halle. p = Preis gebraucht/guenstig in Euro (Schaetzung, ausser src), have = schon vorhanden
 export const PHASES=['Leer','Start','Nach 6 Monaten','Vollausbau'];
 export const ITEMS={
+buehne:{n:'Quick-Jack unter dem Auto',p:1700,s:'2 Rahmen, je 1,78 × 0,28 m',t:'Hebt das Auto etwa 60 cm hoch und kommt danach wieder weg.',q:'quick-jack',z:'Auto'},
+buehnewand:{n:'Quick-Jack an der Wand',p:0,dup:1,s:'1,8 × 0,15 m',t:'Hier hängen die Rahmen, wenn das Auto nicht aufgebockt ist.',z:'Auto'},
+gym:{n:'Wand-Gym',p:420,s:'2,4 × 1,6 m',t:'Rack mit Klimmzugstange, das an die Wand klappt. Scheiben hängen daneben.',q:'klapp-rack',z:'Gym'},
+gymmatte:{n:'Trainingsfläche auf dem Stellplatz',p:140,s:'3 × 4 m',t:'Bank, Kettlebells und Matten. Liegt nur da, wenn das Auto weg ist.',q:'gummimatten-gym',z:'Gym'},
+absaugung:{n:'Zyklon-Absaugung',p:190,s:'0,85 × 0,7 × 2,2 m',t:'Holt Späne und Staub in eine Tonne, statt sie im Raum zu verteilen.',q:'zyklonabscheider-absauganlage',z:'Holz'},
+rohre:{n:'Absaugrohre',p:120,s:'4 m Wandrohr, 3 Anschlüsse',t:'Festes Rohr über Kopf zu Säge, Werkbank und Bohrer. Kein Schlauch am Boden.',q:'wickelfalzrohr',z:'Holz'},
+schrank1:{n:'Schrankwand zum Gang',p:90,s:'2,4 × 0,45 × 1,95 m',t:'Drei gebrauchte Metallschränke. Mit Sperrholz auf der Rückseite werden sie zur Raumwand.',q:'metallschrank',z:'Versand'},
+schrank2:{n:'Schrankwand hinten',p:60,s:'1,6 × 0,45 × 1,95 m',t:'Zwei Schränke schließen den Versandraum nach hinten ab.',q:'spind-metall',z:'Versand'},
+multi1:{n:'Werktisch 1, rollbar',p:80,s:'1,8 × 0,8 m',t:'Handwerken, Montage oder einfach Laptop. Mit Schraubstock.',q:'werktisch',z:'Werktische'},
+multi2:{n:'Werktisch 2, rollbar',p:80,s:'1,8 × 0,8 m',t:'Mit Schneidmatte für Kleinteile, Elektronik und Bausätze.',q:'werktisch',z:'Werktische'},
+film:{n:'Film-Setup',p:180,s:'1,6 × 0,75 m',t:'Schreibtisch mit Kamera von oben, Licht und Mikrofon.',q:'schreibtisch-eiche',z:'Setups'},
+fotoecke:{n:'Fotohintergrund',p:90,s:'1,8 × 2 m',t:'Papierhintergrund mit Softbox, direkt neben dem Film-Setup.',q:'fotohintergrund',z:'Film'},
+dunkel:{n:'Verdunkelung',p:220,s:'5 Fenster',t:'Blickdichte Rollos für alle Fenster der Ebene.',q:'verdunkelungsrollo',z:'Schlafen'},
 auto:{n:'Stellplatz mit Auto',p:0,have:1,s:'5 × 2,5 m',t:'Fester Platz hinter dem Tor. Weiße Linien halten den Weg frei.',z:'Auto'},
 presse:{n:'Transferpresse 40 × 50',p:500,s:'1,5 × 0,75 m',t:'Bedruckt Shirts mit zugekauften DTF-Transfers. Rohlinge liegen direkt darunter.',q:'transferpresse',z:'Textil',src:1},
 naehen:{n:'Nähplatz',p:150,s:'1,35 × 0,7 m',t:'Eigene Kleidung, Upcycling, Reparaturen und Labels.',q:'nähmaschine-metall',z:'Textil'},
@@ -26,34 +39,37 @@ werkbank:{n:'Werkbank mit Werkzeugwand',p:130,s:'3 × 0,75 m',t:'Montage, Schlei
 werkwagen:{n:'Werkzeugwagen',p:60,s:'1,1 × 0,65 m',t:'Rollt zum Auto oder zur Werkbank.',q:'werkstattwagen',z:'Holz'},
 holz:{n:'Holzlager',p:60,s:'1,8 × 0,3 m',t:'Platten und Leisten stehend.',q:'multiplex-reste',z:'Holz'},
 saege:{n:'Tischkreissäge',p:350,s:'1,5 × 0,75 m',t:'Für Bausätze und Einbauten. Nur mit Einweisung, Schiebestock und Schutzhaube.',q:'tischkreissäge',z:'Holz'},
-absaugung:{n:'Späneabsaugung',p:140,s:'0,9 × 0,5 m',t:'Pflicht neben der Säge: Holzstaub ist gesundheitsschädlich und brennbar.',q:'späneabsaugung',z:'Holz'},
 bohrer:{n:'Ständerbohrmaschine',p:120,s:'0,5 × 0,6 m',t:'Saubere Bohrungen für Lampen und Bausätze.',q:'ständerbohrmaschine',z:'Holz'},
 druckfarm:{n:'3D-Drucker 2 bis 4',p:1100,s:'1,5 × 0,55 m',t:'Erst kaufen, wenn Drucker 1 fast täglich ausgelastet ist.',q:'bambu-lab',z:'3D-Druck'},
 detailing:{n:'Detailing-Wagen',p:250,s:'1 × 0,65 m',t:'Poliermaschine, Nasssauger, Mittel. Nassreinigung nur mit geklärtem Abwasser.',q:'poliermaschine-auto',z:'Auto'},
-gym:{n:'Mini-Gym',p:380,s:'2,2 × 2,2 m',t:'Rack mit Klimmzugstange, Bank, Hantel und Gewichte.',q:'power-rack',z:'Gym'},
-shirtstange:{n:'Kleiderstange',p:25,s:'1,4 × 0,5 m',t:'Fertige Shirts und Upcycling-Stücke.',q:'kleiderstange',z:'Textil'},
+shirtstange:{n:'Kleiderstange',p:25,s:'1,4 × 0,5 m',t:'Eigene Klamotten und fertige Stücke, griffbereit für Aufnahmen.',q:'kleiderstange',z:'Schlafen'},
 zuschnitt:{n:'Zuschneidetisch',p:90,s:'2 × 1 m',t:'Stoffe, Bausätze packen, Montage. Der Allzwecktisch.',q:'zuschneidetisch',z:'Textil'},
-desk3:{n:'Arbeitsplatz 3',p:140,s:'1,6 × 0,75 m',t:'Für Freunde und gemeinsame Projekte.',q:'schreibtisch',z:'Setups'},
+desk3:{opt:1,n:'Arbeitsplatz 3',p:140,s:'1,6 × 0,75 m',t:'Für Freunde und gemeinsame Projekte.',q:'schreibtisch',z:'Setups'},
 lager2:{n:'Felgen- und Reifenregal',p:80,s:'1,6 × 0,6 m',t:'Angekaufte Felgensätze zum Aufbereiten.',q:'reifenregal',z:'Auto'},
 tafel:{n:'Auftragstafel',p:25,s:'0,9 m',t:'Offene Aufträge, wer macht was, Anteil an der Halle.',q:'kundenstopper',z:'Mitte'},
 regal_oben:{n:'Regal oben',p:60,s:'2 × 0,85 m',t:'Material, Muster und Bücher.',q:'industrieregal',z:'Lager und Foto'},
 leseecke:{n:'Leseecke',p:70,s:'1,5 × 1 m',t:'Ruhiger Platz abseits der Maschinen.',q:'lounge-sessel',z:'Schlafen'},
-teppich2:{n:'Teppich oben',p:35,s:'2,4 × 1,7 m',t:'Dämpft Schritte.',q:'teppich',z:'Schlafen'},
-fotoecke:{n:'Fotoecke',p:110,s:'2,4 × 2 m',t:'Produktfotos für Etsy und Clips für TikTok.',q:'fotohintergrund',z:'Lager und Foto'},
+teppich2:{n:'Grüner Teppich',p:45,s:'2,4 × 1,7 m',t:'Dämpft Schritte.',q:'teppich',z:'Schlafen'},
 pflanze3:{n:'Pflanze an der Leseecke',p:15,s:'0,7 m',t:'Mehr Grün oben.',z:'Schlafen'},
 grill:{n:'Feuertonne',p:20,s:'0,6 m',t:'Nur mit Abstand zum Gebäude und Erlaubnis des Vermieters.',q:'feuertonne',z:'Hof'},
 picknick:{n:'Picknicktisch',p:60,s:'2,2 × 3 m',t:'Mittagspause und Sommerabende.',q:'picknicktisch',z:'Hof'},
 beet0:{n:'Pflanzkasten 1',p:20,s:'0,9 m',t:'Grün vor dem Fenster.',z:'Hof'},beet1:{n:'Pflanzkasten 2',p:20,s:'0,9 m',t:'Grün vor dem Fenster.',z:'Hof'},beet2:{n:'Pflanzkasten 3',p:20,s:'0,9 m',t:'Grün vor dem Fenster.',z:'Hof'},
-buehne:{n:'2-Säulen-Hebebühne',p:1900,s:'3,4 × 0,6 × 2,9 m',t:'Neu ab etwa 1.900 €. Braucht tragfähigen Beton: ein Herstellerplan nennt 4 × 3 × 0,2 m in C20/25.',q:'2-säulen-hebebühne',z:'Auto',src:1},
-laser:{n:'Lasercutter',p:1500,s:'1,35 × 0,85 m',t:'Bausätze und Schilder. Nur mit Abluft nach außen, nie unbeaufsichtigt, kein PVC.',q:'co2-laser',z:'Textil'},
-schweissen:{n:'Schweißplatz',p:600,s:'2,4 × 1,2 m',t:'Mit Vorhang und Abstand zum Holz. Versicherung und Vermieter vorher fragen.',q:'schweißgerät',z:'Auto'},
-billard:{n:'Billardtisch 8 Fuß',p:500,s:'2,8 × 1,6 m',t:'Braucht mit Queue-Platz etwa 5,3 × 4,2 m. Bei wenig Platz helfen kurze Queues.',q:'billardtisch',z:'Billard'},
+schweissen:{opt:1,n:'Schweißplatz',p:600,s:'2,4 × 1,2 m',t:'Mit Vorhang und Abstand zum Holz. Versicherung und Vermieter vorher fragen.',q:'schweißgerät',z:'Auto'},
 kueche:{n:'Küchenzeile',p:400,s:'2,8 × 0,6 m',t:'Optional. Wasser und Abwasser müssen schon in der Nähe liegen.',q:'küchenzeile',z:'Küche'},
 dusche:{n:'Dusche und WC',p:1500,s:'1,85 × 1,75 m',t:'Optional. Am besten eine Halle suchen, die das schon hat.',q:'duschkabine',z:'Bad'},
 bett:{n:'Schlafplatz',p:150,s:'2,3 × 2,3 m',t:'Niedriges Holzpodest, feste Matratze. Nur einbauen, wenn Übernachten genehmigt ist.',q:'futonbett',z:'Schlafen'},
-matten:{n:'3 Rollmatten',p:90,s:'0,6 m',t:'Für Gäste, feste Unterlage, wenig Platz.',q:'futon-matte',z:'Schlafen'},
+matten:{opt:1,n:'3 Rollmatten',p:90,s:'0,6 m',t:'Für Gäste, feste Unterlage, wenig Platz.',q:'futon-matte',z:'Schlafen'},
 roll1:{n:'Rollwand zum Rest der Ebene',p:180,s:'5,5 × 2,1 m',t:'Trennt den Schlafbereich. Lässt sich hoch- und runterrollen.',q:'raumteiler-rollo',z:'Schlafen'},
 roll2:{n:'Rollwand am Geländer',p:160,s:'4,7 × 2,1 m',t:'Schließt den Schlafbereich zur Halle hin.',q:'raumteiler-rollo',z:'Schlafen'},
-desk4:{n:'Arbeitsplatz 4',p:140,s:'1,6 × 0,75 m',t:'Vierter Platz für die Crew.',q:'schreibtisch',z:'Setups'}};
+desk4:{opt:1,n:'Arbeitsplatz 4',p:140,s:'1,6 × 0,75 m',t:'Vierter Platz für die Crew.',q:'schreibtisch',z:'Setups'}};
 export const EXTRA=[['Feuerlöscher, Rauchmelder, Verbandkasten',140],['Kleinmaterial Strom und Holz',150],['Erstes Material: Rohlinge, Filament, Transfers',350]];
-export const PH={"auto": 1, "presse": 1, "naehen": 1, "drucker1": 1, "packen": 1, "lager1": 1, "sackkarre": 1, "kartons": 1, "teppich": 1, "couch": 1, "sessel": 1, "sessel2": 1, "couchtisch": 1, "beamer": 1, "boombox": 1, "pflanze1": 1, "desk1": 1, "desk2": 1, "leiter": 1, "pflanze2": 1, "werkbank": 1, "werkwagen": 1, "holz": 1, "saege": 2, "absaugung": 2, "bohrer": 2, "druckfarm": 2, "detailing": 2, "gym": 2, "shirtstange": 2, "zuschnitt": 2, "desk3": 2, "lager2": 2, "tafel": 2, "regal_oben": 2, "leseecke": 2, "teppich2": 2, "fotoecke": 2, "pflanze3": 2, "grill": 2, "picknick": 2, "beet0": 2, "beet1": 2, "beet2": 2, "buehne": 3, "laser": 3, "schweissen": 3, "billard": 3, "kueche": 3, "dusche": 3, "bett": 3, "matten": 3, "desk4": 3, "projektor": 1, "roll1": 3, "roll2": 3};
+export const PH={"auto": 1, "presse": 1, "naehen": 1, "drucker1": 1, "packen": 1, "lager1": 1, "sackkarre": 1, "kartons": 1, "teppich": 1, "couch": 1, "sessel": 1, "sessel2": 1, "couchtisch": 1, "beamer": 1, "boombox": 1, "pflanze1": 1, "desk1": 1, "desk2": 1, "leiter": 1, "pflanze2": 1, "werkbank": 1, "werkwagen": 1, "holz": 1, "saege": 2, "absaugung": 2, "bohrer": 2, "druckfarm": 2, "detailing": 2, "gym": 2, "shirtstange": 2, "zuschnitt": 2, "desk3": 2, "lager2": 2, "tafel": 2, "regal_oben": 2, "leseecke": 2, "teppich2": 2, "fotoecke": 2, "pflanze3": 2, "grill": 2, "picknick": 2, "beet0": 2, "beet1": 2, "beet2": 2, "buehne": 2, "schweissen": 3, "kueche": 3, "dusche": 3, "bett": 3, "matten": 3, "desk4": 3, "projektor": 1, "roll1": 3, "roll2": 3, "buehnewand": 2, "gymmatte": 2, "rohre": 2, "schrank1": 1, "schrank2": 1, "multi1": 1, "multi2": 1, "film": 1, "dunkel": 2};
+
+// Sniping-Liste: [Suchwort, Name, Höchstpreis, guter Preis heißt, worauf achten]
+export const SNIPE=[
+['billardtisch','Billardtisch 7 oder 8 Fuß',300,'Mit Schieferplatte, Queues und Kugeln','Mehrere hundert Kilo schwer. Nur Erdgeschoss, Transport und vier Helfer einplanen.'],
+['quick-jack','Quick-Jack oder ähnliche Hebekissen-Rahmen',900,'Etwa halber Neupreis','Beide Rahmen unter Last heben lassen, Sperren und Schläuche prüfen.'],
+['tischkreissäge','Tischkreissäge',300,'Mit Schiebeschlitten und Absauganschluss','Spaltkeil, Haube und Anschlag müssen dabei sein.'],
+['metallschrank','Metallschränke, am besten mehrere',25,'Preis je Schrank, aus Büroauflösung','Türen schließen, Schlüssel da, keine Beulen an den Böden.'],
+['transferpresse','Transferpresse 40 × 50',250,'Halber Neupreis','Zehn Minuten heizen lassen und an vier Ecken messen.'],
+['chesterfield-sofa','Ledercouch',100,'Abholung am selben Tag','Muss in Teilen oder hochkant auf die Ebene passen.']];
