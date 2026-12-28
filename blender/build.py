@@ -1,5 +1,6 @@
 """Werk 3: baut die komplette Halle in Blender (bpy). Aufruf: python build.py <assets> <out.blend>
 Koordinaten in Metern: x 0..12 Breite, y 0..20 Laenge (Tor bei y=0), z Hoehe."""
+import pathlib, re
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 from PIL import Image, ImageEnhance, ImageDraw, ImageFont
@@ -314,7 +315,6 @@ for x in (1.2, 4.8): box(x, 3.6, .002, .08, 5.6, .003, wpaint, 0)
 box(3, 6.4, .002, 3.68, .08, .003, wpaint, 0)
 # feste Kleinteile
 ph('power_box_01', 6.45, .2, 1.4, 180)
-ph('wall_clock', .06, 13.6, 2.35, 90, 1.4)
 ph('exterior_aircon_unit', 12.45, 4, .1, 90)
 for z in (.9,):
     for y in (4.2, 7.6, 9.2, 11.8): box(.05, y, 1.1, .05, .16, .09, white, .006)
@@ -378,7 +378,20 @@ def shirtstack(x, y, z, cols, w=.26):
 SC = [(.75,.73,.68),(.02,.02,.022),(.28,.05,.04),(.05,.1,.09),(.6,.42,.2),(.1,.13,.2)]
 
 # --- Phase 1: Start ---
-item('auto', 1, 3, 3.5); ph('covered_car', 0, 0)
+def supra():
+    """'Toyota Supra 1997' von David_Holiday (sketchfab.com), CC BY 4.0; Farben geaendert"""
+    vor = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=str(pathlib.Path(__file__).parent/'modelle/supra.glb')); neu = [o for o in bpy.data.objects if o not in vor]; bpy.context.view_layer.update()
+    lack = mat('supralack', (.006,.021,.105), .25, .4, coat=1); scheibe = mat('autoglas', (.012,.015,.018), .04, 0, alpha=.62); lampe = mat('autolampe', (.75,.78,.8), .08, .2); rot = mat('ruecklicht', (.45,.012,.008), .12, coat=1); orange_ = mat('blinker', (.75,.2,.02), .2); innen = mat('innenraum', (.03,.031,.034), .75)
+    Z = dict(Paint=lack, Bumper_Chassis=innen, Plastic=mat('dichtung', (.012,.012,.013), .45), Glass=scheibe, Rubber=rub, Aluminium=alu, Light_Chrome=chrome, Chrome=chrome, Brake_Disc=steel, Brake_Caliper=red, Exhaust=chrome, Bright_Red_Light=rot, Trunk_Stoplight=rot, Orange_Light=orange_, White_Light=lampe, Bright_White_Light=lampe, Headlight_Backface=mat('lampenring', (.3,.31,.33), .25, .8), Badge=chrome, Interior=innen, Interior_2=innen, Seat=innen)
+    ms = [o for o in neu if o.type == 'MESH']; pts = [o.matrix_world @ Vector(c) for o in ms for c in o.bound_box]; lo = [min(p[i] for p in pts) for i in range(3)]; hi = [max(p[i] for p in pts) for i in range(3)]; k = 4.51/(hi[1]-lo[1])
+    T = Matrix.Scale(k, 4) @ Matrix.Translation((-(lo[0]+hi[0])/2, -(lo[1]+hi[1])/2, -lo[2]))
+    for o in ms:
+        me = o.data.copy(); me.transform(T @ o.matrix_world); vz = o.matrix_world.determinant() < 0
+        if vz: me.flip_normals()
+        for i, m_ in enumerate(me.materials): me.materials[i] = Z.get(re.sub(r'\.\d+$', '', m_.name) if m_ else '', dark)
+        link(bpy.data.objects.new('supra', me), PAR)
+    for o in neu: bpy.data.objects.remove(o)
+item('auto', 1, 3, 3.5); supra()
 item('presse', 1, 11.42, 10.3, 0, -90); table(1.5, .75, .86, ply, shelf=.3)
 box(0, .05, .9, .42, .55, .07, grey, .015); box(0, -.02, .955, .5, .4, .03, rub, .006); box(0, .02, 1.12, .5, .4, .06, red, .015, (14,0,0)); box(0, .26, 1.13, .12, .14, .42, red, .02); box(0, .1, 1.3, .1, .4, .07, red, .02)
 tube([(-.2,-.05,1.2),(-.22,-.38,1.42),(.22,-.38,1.42),(.2,-.05,1.2)], .014, chrome); cyl(0, -.38, 1.42, .022, .26, rub, (0,90,0)); box(0, .1, 1.38, .16, .1, .1, dark, .012, (-20,0,0)); box(0, .046, 1.4, .1, .004, .04, cyan, 0, (-20,0,0))
@@ -493,19 +506,26 @@ desk('desk1', 1, 7.7, 19.45, 0, 0, True); desk('desk2', 1, 9.6, 19.45, 0, 1);
 item('pflanze2', 1, 11.4, 14.6, MZ); ph('potted_plant_02', 0, 0)
 item('werkbank', 1, .6, 11.4, 0, 90); table(3, .75, .9, oak, .07, .09, .22); ph('bench_vice_01', -1.2, -.24, .9, 0, 1.0)
 box(0, .345, 1.62, 3, .02, 1.1, ply, .002, off=(0,0,0))
-ph('metal_toolbox', 1.05, .12, .9, -8); ph('Drill_01', .1, -.05, .9, 20, 1.1, rot=(90,0,20)) if 0 else ph('Drill_01', .15, .0, .9, 25, 1.1); ph('hand_plane_no4', -.45, -.05, .9, 15); ph('metal_tool_chest', .65, 0, .235, 0, .9); ph('plastic_crate_01', -.3, 0, .235, 90); ph('plastic_crate_01', -.8, 0, .235, 90); 
+ph('Drill_01', .2, .1, .9, 25, 1.0); ph('hand_plane_no4', -.45, .1, .9, 0)
+for k in range(5): box(-1.12+k*.56, 0, .39, .5, .56, .28, [oak, dark][k%2], .012); box(-1.12+k*.56, -.285, .44, .14, .012, .03, steel, .004); box(-1.12+k*.56, -.284, .35, .2, .004, .06, paper, 0)
 def hangt(n, x, z, s=1, rz=0, h=None):
     ob = ph(n, 0, 0, 0, 0, s); me, dd = load(n); # laengste Achse senkrecht
     ax = max(range(3), key=lambda i: dd[i]); th = min(range(3), key=lambda i: dd[i])
     R = Matrix.Identity(3)
     src = [Vector((1,0,0)), Vector((0,1,0)), Vector((0,0,1))]; long_, thin = src[ax], src[th]; oth = thin.cross(long_)
     A = Matrix((oth, thin, long_)); ob.matrix_basis = Matrix.Translation((x, .31, z)) @ Matrix.Rotation(math.radians(rz), 4, 'Y') @ A.to_4x4() @ Matrix.Scale(s, 4) @ Matrix.Translation((0, 0, -dd[2]/2))
-for n, x, z, s, r in (('handsaw_wood',-1.25,1.6,1,0),('cross_pein_hammer',-1.0,1.65,1,0),('cross_pein_hammer',-.85,1.65,.8,0),('pliers',-.68,1.6,1.1,0),('pliers',-.55,1.6,1,0),('combination_wrench',-.4,1.65,1,0),('combination_wrench',-.32,1.63,.85,0),('combination_wrench',-.25,1.61,.72,0),('combination_wrench',-.19,1.59,.6,0),('ratchet_wrench',-.05,1.62,1.1,0),('screwdrivers_02',.1,1.6,.9,0),('handsaw_wood',.3,1.6,.85,0)): hangt(n, x, z, s, r)
-box(.95, .27, 1.55, 1.0, .15, .02, oak, .003); box(.95, .27, 1.9, 1.0, .15, .02, oak, .003); ph('lubricant_spray', .6, .27, 1.56, 0, 1.3) ; ph('spray_paint_bottles', .85, .27, 1.56, 0, 1); ph('spray_paint_bottles', 1.1, .27, 1.56, 90, 1)
-for i in range(7): cyl(.55+i*.13, .27, 1.965, .04, .1, [glass, grey, red, dark, glass, yellow, grey][i])
+for n, x, z, s, r in (('handsaw_wood',-1.3,1.6,1,0),('handsaw_wood',-1.1,1.6,.85,0),('cross_pein_hammer',-.88,1.62,1,0),('cross_pein_hammer',-.74,1.62,.8,0),('pliers',-.56,1.6,1.1,0),('pliers',-.42,1.6,1,0),('combination_wrench',-.26,1.64,1,0),('combination_wrench',-.17,1.62,.85,0),('combination_wrench',-.08,1.6,.72,0),('combination_wrench',.01,1.58,.6,0),('ratchet_wrench',.15,1.62,1.1,0),('screwdrivers_02',.32,1.6,.9,0)): hangt(n, x, z, s, r)
+for z in (1.4, 1.75): box(.96, .27, z, .98, .15, .02, oak, .003)
+for i in range(7): cyl(.56+i*.133, .27, 1.815, .045, .1, glass); cyl(.56+i*.133, .27, 1.872, .047, .016, dark); cyl(.56+i*.133, .27, 1.79, .038, .05, [steel, oak, steel, dark, oak, steel, dark][i])
+for i in range(4): box(.6+i*.24, .265, 1.47, .21, .14, .115, dark, .008); box(.6+i*.24, .193, 1.475, .1, .003, .04, paper, 0)
 item('holz', 1, .55, 13.4, 0, 90)
-for i in range(4): box(-.1, .1+i*.035-.05, .95, 1.1-.12*i, .018, 1.85-.25*i, [ply, oak, ply, oak][i], .001, (-5,0,0))
-for i in range(6): box(-.62-i*.03, .1, 1.05+.08*(i%3), .045, .03, 2.1+.15*(i%3), oak, .002, (-4,i%2,0))
+box(-.18, .06, .05, 1.2, .28, .1, blk, .006); box(-.18, .185, 1.15, 1.2, .02, 2.2, ply, .002)
+for x_ in (-.77, -.3, .02, .41): box(x_, .06, 1.0, .03, .26, 1.9, blk, .004)
+for z_ in (.95, 1.9): box(-.18, -.065, z_, 1.2, .02, .03, blk, .003)
+for i in range(5): box(-.55, .15-i*.04, 1.06, .4, .025, 1.9, [ply, oak, card][i%3], .001)
+for i in range(4): box(-.14, .15-i*.045, .93, .27, .03, 1.65, [oak, ply][i%2], .001)
+for i in range(6): box(.075+i*.058, .11, 1.0+.02*(i%2), .04, .05, 1.8, oak, .002); box(.075+i*.058, .03, .8, .04, .05, 1.4, ply, .002)
+
 
 # --- Phase 2: nach 6 Monaten ---
 item('saege', 2, 3.2, 10.9, 0, 0); box(0, 0, .45, .62, .6, .78, blue, .02); box(0, 0, .87, 1.0, .72, .04, alu, .006); box(.75, 0, .86, .5, .68, .03, alu, .004); box(-.0, 0, .892, .008, .32, .004, dark, 0); cyl(0, 0, .88, .13, .003, chrome, (0,90,0), 48, bev=0); box(0, .06, 1.06, .02, .3, .1, mat('guard', (.9,.6,.1), .1, alpha=.5), .008); box(.3, 0, .93, .05, .8, .08, alu, .004)
@@ -552,7 +572,15 @@ box(-.88, 0, 1.25, .08, 1.75, 2.5, ply, .003, off=(0,0,0)); box(.0, -.86, 1.25, 
 item('bett', 3, 2.2, 18.7, MZ, 0); box(0, 0, .09, 2.3, 2.3, .02, oak, .004); 
 for i in range(3): box(-.9+i*.9, 0, .04, .1, 2.1, .08, oak, .004)
 box(0, .1, .19, 1.6, 2.0, .16, linen, .05, seg=4); box(0, -.25, .285, 1.7, 1.3, .06, mat('blanket', (.2,.24,.2), .98), .028, (0,0,1), 4); box(-.4, .85, .32, .6, .38, .12, paper if 0 else mat('cotton', (.75,.72,.66), .95), .055, (8,0,3), 5); box(.4, .85, .32, .6, .38, .12, mat('cotton'), .055, (8,0,-4), 5); ph('industrial_pipe_lamp', 1.0, .85, .1, -30)
-item('regal_oben', 2, 5.95, 19.6, MZ, 0); ph('steel_frame_shelves_03', 0, 0, s=.88); ph('potted_plant_04', -.6, 0, .5, 0, 1.2); ph('wooden_crate_01', .5, 0, .93, 0, .7); ph('boombox', .45, 0, 2.02, 0, .7) if 0 else None
+item('regal_oben', 2, 5.95, 19.6, MZ, 0)
+for sx in (-1, 0, 1):
+    for sy in (-1, 1): box(sx*.98, sy*.19, .95, .035, .035, 1.9, blk, .004)
+for z_ in (.12, .62, 1.12, 1.62): box(0, 0, z_, 2.0, .42, .03, oak, .004)
+for k in range(8):
+    x_ = -.735+(k%4)*.49; z_ = .135+(k//4)*.5; box(x_, 0, z_+.15, .42, .36, .3, [linen, dark, oak, linen][(k+k//4)%4], .012); box(x_, -.186, z_+.18, .12, .008, .035, steel, .003)
+rb = random.Random(4); x_ = -.92
+while x_ < -.1: w_ = rb.uniform(.025, .05); h_ = rb.uniform(.22, .31); box(x_, .02, 1.135+h_/2, w_-.003, .2, h_, rb.choice([dark, red, blue, linen, green, card]), .002); x_ += w_
+ph('potted_plant_04', .7, 0, 1.135, 0, 1.1); lathe([(.0,.0),(.07,.0),(.1,.09),(.05,.2),(.055,.24)], .3, 0, 1.135, linen)
 item('leseecke', 2, .95, 15.3, MZ, 125); ph('mid_century_lounge_chair', 0, 0, s=.9); ph('industrial_coffee_table', .85, .1, 0, 0, .55)
 item('pflanze3', 2, .6, 16.6, MZ); ph('potted_plant_01', 0, 0, s=1.1)
 item('matten', 3, 4.4, 19.3, MZ, 0)
@@ -621,7 +649,16 @@ for i, (w_, m_) in enumerate(((.12, rub), (.105, red), (.09, blue))): lathe([(0,
 for sx in (-1, 1):
     for u in (-.09, .09): cyl(-.2+sx*.55+u, .3, .09, .07, .08, rub, (0,90,0), 8)
     cyl(-.2+sx*.55, .3, .09, .015, .14, chrome, (0,90,0))
-cyl(1.15, 1.4, .12, .1, .7, green, (90,0,0), 32); lathe([(max(.0001,.17*math.sin(a*math.pi/12)), .17-.17*math.cos(a*math.pi/12)) for a in range(13)], .9, .5, .024, leather)
+cyl(1.15, 1.45, .1, .068, .45, rub, (90,0,0), 40)
+for k in range(9): cyl(1.15, 1.45+(k-4)*.05, .1, .075, .036, dark, (90,0,0), 40, bev=.006)
+cyl(1.15, 1.45, .1, .03, .454, blk, (90,0,0), 24); cyl(.75, 1.62, .067, .042, .1, rub, (90,0,20), 32, bev=.012)
+for k, (m_, bx, by, ra, rb_) in enumerate(((red,-1.15,1.45,.2,.11),(blue,-1.08,1.05,.18,.1),(green,-1.2,.68,.17,.09),(dark,-.72,1.55,.15,.09))):
+    n = 40; vs = []
+    for q in range(n):
+        a = q/n*2*math.pi; c_ = 1+.09*math.sin(3*a+k)
+        for rr_, z_ in ((1,.026),(1,.066),(.965,.066),(.965,.026)): vs.append((bx+math.cos(a)*ra*c_*rr_, by+math.sin(a)*rb_*c_*rr_, z_))
+    mesh('band', vs, [(q*4+e, ((q+1)%n)*4+e, ((q+1)%n)*4+(e+1)%4, q*4+(e+1)%4) for q in range(n) for e in range(4)], m_, smooth=True)
+lathe([(max(.0001,.17*math.sin(a*math.pi/12)), .17-.17*math.cos(a*math.pi/12)) for a in range(13)], .9, .5, .024, leather)
 # Absaugung: Zyklon mit Tonne statt Schlauchgewirr
 verz = mat('verzinkt', (.62,.64,.66), .34, .85); schieb = mat('schieber', (.75,.14,.06), .4)
 def spiro(a, b, r_=.075):
@@ -700,11 +737,13 @@ d.rectangle((1390, 170, 1980, 500), outline=T1, width=6); d.line((1800, 170, 180
 tx(1380, 540, 'Hallenkasse', 80, T3)
 for k, h_ in enumerate((70, 110, 95, 160, 210, 280)): d.rectangle((1400+k*92, 960-h_, 1460+k*92, 960), fill=(T2 if k == 5 else T3))
 d.line((1385, 962, 1960, 958), fill=T1, width=6); d.line((1420, 850, 1890, 660), fill=T2, width=6); d.line((1890, 660, 1845, 655), fill=T2, width=6); d.line((1890, 660, 1862, 698), fill=T2, width=6)
-item('tafel', 1, .1, 11.5, 0, 90); wb = pic('whiteboard', im, .16); quad((-1.65,-.022,1.2),(1.65,-.022,1.2),(1.65,-.022,2.95),(-1.65,-.022,2.95), wb); box(0, .005, 2.075, 3.32, .04, 1.77, dark, .003)
-for z_ in (1.19, 2.96): box(0, -.01, z_, 3.38, .06, .035, alu, .005)
-for x_ in (-1.67, 1.67): box(x_, -.01, 2.075, .035, .06, 1.8, alu, .005)
-box(0, -.07, 1.165, 2.2, .1, .012, alu, .003); box(-.7, -.075, 1.195, .15, .05, .045, dark, .008)
-for k, m_ in enumerate((red, blue, green, dark)): cyl(-.3+k*.17, -.08, 1.183, .01, .13, m_, (0,90,0))
+import numpy as _np
+_a = _np.asarray(im.convert('L')) < 215; _x = _np.where(_a.sum(0) > 2)[0]; _y = _np.where(_a.sum(1) > 2)[0]; _c = im.crop((_x[0]-4, _y[0]-4, _x[-1]+5, _y[-1]+5)); im = Image.new('RGB', im.size, (244,245,244)); _k = min((2048-190)/_c.width, (1086-130)/_c.height); _c = _c.resize((int(_c.width*_k), int(_c.height*_k)), Image.LANCZOS); im.paste(_c, ((2048-_c.width)//2, (1086-_c.height)//2))
+item('tafel', 1, .1, 11.83, 0, 90); wb = pic('whiteboard', im, .16); quad((-1.65,-.022,0.880),(1.65,-.022,0.880),(1.65,-.022,2.630),(-1.65,-.022,2.630), wb); box(0, .005, 1.755, 3.32, .04, 1.77, dark, .003)
+for z_ in (.87, 2.64): box(0, -.01, z_, 3.38, .06, .035, alu, .005)
+for x_ in (-1.67, 1.67): box(x_, -.01, 1.755, .035, .06, 1.8, alu, .005)
+box(0, -.07, .845, 2.2, .1, .012, alu, .003); box(-.7, -.075, .875, .15, .05, .045, dark, .008)
+for k, m_ in enumerate((red, blue, green, dark)): cyl(-.3+k*.17, -.08, .863, .01, .13, m_, (0,90,0))
 # Klappleiter, lehnt zugeklappt an der Wand
 item('leiter', 1, .3, 8.95, 0, 90); A_ = 8
 for sx in (-1, 1): box(sx*.2, .06, .93, .035, .07, 1.86, oak, .005, (-A_,0,0)); box(sx*.17, .125, .9, .03, .035, 1.78, oak, .004, (-A_,0,0))
@@ -719,22 +758,28 @@ for sx in (-1, 1):
 tube([(.4,-.18,.7),(.5,-.18,.76),(.5,.18,.76),(.4,.18,.7)], .013, chrome, sm=True); box(-.1, .06, .89, .5, .26, .01, rub, .003)
 for k in range(5): cyl(-.26+k*.085, .06, .905, .011+k*.002, .17, chrome, (90,0,0))
 ph('Drill_01', .27, .05, .888, 25, .9)
-# Greenscreen: Rolle zwischen zwei Klemmstangen, Hocker klappbar
-gt = mat('greentuch', (.02,.36,.06), .92)
+# Fotowand: Rolle zwischen zwei Klemmstangen, Stuhl klappbar
+gt = mat('fototuch', (.86,.85,.83), .92)
 item('fotoecke', 2, 8.25, 19.65, MZ)
 for sx in (-1, 1): cyl(sx*.98, .05, 1.14, .016, 2.28, blk); cyl(sx*.98, .05, .012, .05, .024, rub)
 box(0, .05, 2.2, 1.98, .12, .12, blk, .014); mesh('green', [(-.92,.03,.05),(.92,.03,.05),(.92,.03,2.15),(-.92,.03,2.15)], [(0,1,2,3)], gt); mesh('green', [(-.92,.045,.05),(-.92,.045,2.15),(.92,.045,2.15),(.92,.045,.05)], [(0,1,2,3)], gt); box(0, .035, .04, 1.86, .03, .035, rollbar, .005)
-item('hocker', 2, 8.25, 18.4, MZ); cyl(0, 0, .62, .18, .05, leather, bev=.015)
-for a in (45, 135): c_, s_ = math.cos(math.radians(a))*.2, math.sin(math.radians(a))*.2; tube([(-c_,-s_,.01),(c_*.6,s_*.6,.6)], .013, blk); tube([(c_,s_,.01),(-c_*.6,-s_*.6,.6)], .013, blk)
-cyl(0, 0, .3, .04, .03, steel)
-item('hockerwand', 2, 9.42, 19.8, MZ); box(0, .1, .72, .16, .03, .04, steel, .004); cyl(0, .04, .53, .18, .045, leather, (90,0,0), bev=.015)
-for sx in (-1, 1): tube([(sx*.09,.06,.62),(sx*.05,.06,.06)], .013, blk); tube([(sx*.05,.09,.62),(sx*.1,.09,.06)], .013, blk)
+item('hocker', 2, 8.25, 18.4, MZ)
+for sx in (-1, 1): tube([(sx*.2,-.2,.01),(sx*.2,.13,.55),(sx*.2,.24,.86)], .013, blk); tube([(sx*.17,.24,.01),(sx*.17,-.16,.46)], .013, blk)
+box(0, -.01, .465, .4, .38, .025, oak, .01); box(0, .235, .78, .42, .022, .17, oak, .01, (-14,0,0)); cyl(0, .16, .16, .009, .34, blk, (0,90,0)); cyl(0, -.12, .15, .009, .4, blk, (0,90,0))
+item('hockerwand', 2, 9.42, 19.8, MZ); box(0, .1, .66, .2, .03, .04, steel, .004); box(0, .05, .36, .4, .025, .36, oak, .01); box(0, .035, .62, .42, .022, .13, oak, .01)
+for sx in (-1, 1): cyl(sx*.2, .06, .38, .012, .7, blk); cyl(sx*.17, .085, .36, .012, .62, blk)
 # Feuerloescher und Dartscheibe haengen an der Wand
 schild = Image.new('RGB', (256, 256), (178,22,18)); d = ImageDraw.Draw(schild); d.rounded_rectangle((92,86,150,226), 20, fill='white'); d.rectangle((108,60,134,90), fill='white'); d.line((112,58,176,44), fill='white', width=13); d.line((150,96,186,150), fill='white', width=11)
 for i_, x_, y_, r_ in (('loescher1', 8.25, .22, 180), ('loescher2', 11.78, 10.15, -90)):
     item(i_, 1, x_, y_, 0, r_); ph('korean_fire_extinguisher_01', 0, 0, .75, 0); box(0, .13, 1.0, .1, .05, .34, blk, .004); box(0, .1, .74, .16, .16, .015, blk, .003); box(0, .135, 1.72, .24, .01, .24, white, .002); quad((-.115,.128,1.605),(.115,.128,1.605),(.115,.128,1.835),(-.115,.128,1.835), pic('loeschschild', schild, .4))
-item('dart', 1, 11.9, 13.3, 0, -90); cyl(0, .05, 1.73, .36, .05, rub, (90,0,0), 48); ph('dartboard', 0, .01, 1.73-.225, 0); box(0, -2.37, .003, .7, .05, .004, wpaint, 0)
-# Drei eigene Gemaelde
+im = Image.new('RGB', (1024, 448), (14,14,15)); d = ImageDraw.Draw(im)
+for x_, t in ((34, '2'), (268, '0'), (536, '4'), (770, '5')):
+    d.rounded_rectangle((x_, 34, x_+220, 414), 26, fill=(30,30,32)); g_ = Image.new('L', (400, 400), 0); ImageDraw.Draw(g_).text((200, 200), t, font=font(340), fill=255, anchor='mm'); g_ = g_.crop(g_.getbbox()).resize((158, 286), Image.LANCZOS)
+    im.paste((240,226,196), (x_+31, 81), g_); d.rectangle((x_, 221, x_+220, 227), fill=(8,8,9))
+item('uhr', 1, 9.3, 13.92, MZ); hol = mat('nussbaum', (.16,.062,.024), .38, coat=.3); box(0, 0, .52, 1.62, .16, .76, hol, .05, seg=5); box(0, -.078, .52, 1.5, .012, .65, chrome, .03); box(0, -.083, .52, 1.47, .012, .62, dark, .025)
+quad((-.7,-.0905,.214),(.7,-.0905,.214),(.7,-.0905,.826),(-.7,-.0905,.826), pic('flipuhr', im, .45, .25))
+for sx in (-1, 1): box(sx*.55, .1, .98, .05, .06, .12, blk, .006); cyl(sx*.79, -.03, .52, .035, .06, chrome, (0,90,0))
+# Drei Gemaelde, zwei eigene
 def leinwand(n, w_, h_, bg, malen, seed):
     k = 2; im = Image.new('RGB', (w_*k, h_*k), bg); d = ImageDraw.Draw(im); malen(d, w_*k, h_*k); im = im.resize((w_, h_), Image.LANCZOS); rr = random.Random(seed); st_ = Image.new('L', (w_, h_), 128); ds = ImageDraw.Draw(st_)
     for i in range(w_*h_//160): x_, y_ = rr.randint(-30, w_), rr.randint(0, h_); ds.line((x_, y_, x_+rr.randint(20, 90), y_+rr.randint(-7, 7)), fill=128+rr.randint(-26, 26), width=rr.randint(1, 4))
@@ -743,9 +788,6 @@ def leinwand(n, w_, h_, bg, malen, seed):
 def berge(d, w, h):
     d.ellipse((w*.56, h*.12, w*.8, h*.12+w*.24), fill=(196,72,42))
     for c_, b_, a_, f_ in (((190,150,120),.52,.07,3.1),((142,86,62),.64,.09,2.2),((62,82,72),.76,.06,4.0),((30,44,42),.88,.05,2.7)): d.polygon([(0,h)]+[(w*i/60, h*(b_+a_*math.sin(i/60*f_*2+b_*9)+a_*.4*math.sin(i/60*f_*5))) for i in range(61)]+[(w,h)], fill=c_)
-def formen(d, w, h):
-    d.rectangle((0, h*.62, w, h), fill=(38,58,62)); d.pieslice((w*.06, h*.14, w*.06+h*.96, h*1.1), 180, 360, fill=(168,60,38)); d.pieslice((w*.13, h*.28, w*.13+h*.68, h*.96), 180, 360, fill=(226,206,178)); d.pieslice((w*.185, h*.39, w*.185+h*.46, h*.85), 180, 360, fill=(38,58,62))
-    d.ellipse((w*.6, h*.16, w*.6+h*.4, h*.56), fill=(212,120,88)); d.polygon([(w*.55,h*.9),(w*.78,h*.4),(w*.96,h*.9)], fill=(96,122,108)); d.rectangle((w*.5, h*.08, w*.512, h*.94), fill=(24,26,28)); d.line((w*.04, h*.84, w*.97, h*.78), fill=(24,26,28), width=int(h*.012))
 def blatt(d, w, h):
     d.ellipse((w*.16, h*.2, w*.84, h*.2+w*.68), fill=(206,128,98)); d.line((w*.5, h*.95, w*.52, h*.18), fill=(28,46,38), width=int(w*.018))
     for i in range(6):
@@ -755,10 +797,74 @@ def bild(i_, x_, y_, z_, r_, w_, h_, zc, m_):
     item(i_, 2, x_, y_, z_, r_); a, b, c = -w_/2, w_/2, zc-h_/2; quad((a,-.022,c),(b,-.022,c),(b,-.022,c+h_),(a,-.022,c+h_), m_); box(0, .01, zc, w_, .05, h_, linen, .002)
     for s in (-1, 1): box(s*(w_/2+.012), 0, zc, .022, .07, h_+.046, oak, .003); box(0, 0, zc+s*(h_/2+.012), w_, .07, .022, oak, .003)
 bild('bild1', .09, 15.82, 0, 90, 1.3, .92, 1.79, leinwand('bildberge', 1130, 800, (226,206,178), berge, 1))
-bild('bild2', 11.91, 11.75, 0, -90, 2.0, 1.2, 1.85, leinwand('bildformen', 1280, 768, (232,218,196), formen, 2))
+bild('bild2', 11.91, 12.15, 0, -90, 1.9, 1.264, 1.72, pic('bildwelle', Image.open(pathlib.Path(__file__).parent/'modelle/welle.jpg').convert('RGB'), .7))  # Hokusai, Die grosse Welle vor Kanagawa, gemeinfrei
 bild('bild3', .09, 15.1, MZ, 90, .62, .9, 1.25, leinwand('bildblatt', 620, 900, (234,222,202), blatt, 3))
-item('grill', 2, 9.3, -3.2); ph('barrel_stove', 0, 0)
-item('picknick', 2, 10.6, -4.8, 0, 15) ; ph('wooden_picnic_table', 0, 0)
+# Hof: Palettenmoebel mit Schnitzmuster, Gasgrill, Klimmzug-Dip-Station
+from PIL import ImageFilter
+import numpy as np
+pal = tex('palette', 'wood_table_001', 1.4, sat=.8, bright=1.25) if os.path.exists(AS+'/tx/wood_table_001_diff.jpg') else mat('palette', (.46,.29,.15), .7)
+def schnitz(w, h, seed=0, motiv=True):
+    """Hoehenkarte 0..1: Wellenschuppen, Sonne mit Strahlen, Rahmen"""
+    im = Image.new('L', (w, h), 255); d = ImageDraw.Draw(im); r_ = h//(7 if motiv else 3); g = max(3, r_//12)
+    for row in range(-1, h//(r_//2)+3):
+        for k in range(-1, w//(2*r_)+2):
+            cx, cy = k*2*r_+(row%2)*r_, row*r_//2+r_
+            d.ellipse((cx-r_, cy-r_, cx+r_, cy+r_), fill=255)
+            for q in (1, .74, .48, .22): d.ellipse((cx-r_*q, cy-r_*q, cx+r_*q, cy+r_*q), outline=0, width=g)
+    if motiv:
+        cx, cy, R_ = w//2, h//2, int(h*.33); d.ellipse((cx-R_-g*3, cy-R_-g*3, cx+R_+g*3, cy+R_+g*3), fill=255, outline=0, width=g*2)
+        for a in range(24): t = a/24*2*math.pi; d.line((cx+math.cos(t)*R_*.62, cy+math.sin(t)*R_*.62, cx+math.cos(t)*R_*.95, cy+math.sin(t)*R_*.95), fill=0, width=g*(2 if a%2 else 1))
+        d.ellipse((cx-R_*.52, cy-R_*.52, cx+R_*.52, cy+R_*.52), fill=255, outline=0, width=g*2); d.text((cx, cy), '3', font=font(int(R_*.75)), fill=0, anchor='mm')
+    b = h//16 if motiv else h//9; d.rectangle((0, 0, w, h), outline=255, width=b); d.rectangle((b, b, w-b, h-b), outline=0, width=g*2)
+    return np.asarray(im.filter(ImageFilter.GaussianBlur(g*.55))).astype(float)/255
+def holzbild(n, H, seed):
+    h, w = H.shape; rr = np.random.default_rng(seed); y = np.arange(h)[:,None]; x = np.arange(w)[None,:]
+    ma = np.sin(y*.11+3*np.sin(x*.0035+seed)+1.3*np.sin(y*.013))*.5+.5; fa = np.repeat(rr.normal(0, 1, (h, max(2, w//90))), 90, 1)[:, :w]; fa = np.pad(fa, ((0,0),(0, w-fa.shape[1])), 'edge')
+    f = np.array([138,80,40])[None,None]*(1-.2*ma-.035*fa)[...,None]; gy, gx = np.gradient(H); li = np.clip(1+(gx+gy)*3.2, .55, 1.4)[...,None]
+    return pic(n, Image.fromarray((f*(.16+.84*H[...,None])*li).clip(0, 255).astype('uint8')), .68)
+def palettenlage(x0, x1, y0, y1, z):
+    n = max(1, round((x1-x0)/.17))
+    for i in range(n): box(x0+(i+.5)*(x1-x0)/n, (y0+y1)/2, z+.133, (x1-x0)/n-.022, y1-y0, .022, pal, .003, off=(i*.31,0,0))
+    for y_ in (y0+.05, (y0+y1)/2, y1-.05):
+        box((x0+x1)/2, y_, z+.111, x1-x0, .1, .022, pal, .003); box((x0+x1)/2, y_, z+.011, x1-x0, .1, .022, pal, .003)
+        m_ = max(2, round((x1-x0)/.55)+1)
+        for i in range(m_): box(x0+.07+i*(x1-x0-.14)/(m_-1), y_, z+.061, .14, .1, .078, pal, .004)
+polster = mat('hofpolster', (.60,.55,.46), .97); kissen = mat('hofkissen', (.03,.06,.15), .97); kissen2 = mat('hofkissen2', (.42,.10,.05), .97)
+streif = holzbild('schnitzstreifen', schnitz(1600, 200, 1, False), 3)
+item('hofcouch', 2, 10.7, -7.1, 0, 180)
+for z_ in (0, .145): palettenlage(-1.8, 1.8, -.4, .4, z_); palettenlage(-1.8, -1.0, -1.6, -.42, z_)
+box(0, .43, .5, 3.68, .05, 1.0, pal, .006); box(-1.83, -.58, .5, .05, 2.05, 1.0, pal, .006); box(1.83, .0, .36, .05, .82, .72, pal, .006); box(0, .43, 1.015, 3.76, .13, .035, oak, .008); box(-1.83, -.58, 1.015, .13, 2.13, .035, oak, .008); box(1.83, 0, .735, .13, .86, .035, oak, .008)
+quad((-.98,-.424,.02),(1.8,-.424,.02),(1.8,-.424,.29),(-.98,-.424,.29), streif); quad((-.976,-1.6,.02),(-.976,-.42,.02),(-.976,-.42,.29),(-.976,-1.6,.29), streif); quad((1.86,-.41,.1),(1.86,.41,.1),(1.86,.41,.7),(1.86,-.41,.7), streif)
+for k in range(3): x_ = -.6+k*.93+.04; box(x_, -.03, .37, .915, .78, .16, polster, .05, seg=4); box(x_, .29, .66, .9, .17, .46, polster, .06, (-9,0,0), 4)
+box(-1.42, -.03, .37, .72, .78, .16, polster, .05, seg=4); box(-1.42, -1.02, .37, .72, 1.16, .16, polster, .05, seg=4); box(-1.42, .29, .66, .7, .17, .46, polster, .06, (-9,0,0), 4); box(-1.7, -.95, .66, .17, 1.15, .46, polster, .06, (0,-9,0), 4)
+for x_, y_, r_, m_ in ((1.5,.13,12,kissen),(.55,.13,-8,kissen2),(-.95,.13,6,kissen),(-1.52,-1.3,80,kissen2)): box(x_, y_, .64, .42, .13, .4, m_, .06, (-18,0,r_), 5)
+item('hoftisch', 2, 10.35, -5.75, 0, 0); H_ = schnitz(1200, 800); tm = holzbild('schnitztisch', H_, 7)
+palettenlage(-.6, .6, -.4, .4, 0); palettenlage(-.6, .6, -.4, .4, .145)
+for sx in (-1, 1):
+    for sy in (-1, 1): cyl(sx*.48, sy*.3, -.0+.02, .05, .04, rub, (0,90,0))
+nx, ny = 180, 120; vs = [(-.62+1.24*i/nx, -.42+.84*j/ny, .335-.012*(1-H_[min(799, int((1-j/ny)*799)), min(1199, int(i/nx*1199))])) for j in range(ny+1) for i in range(nx+1)]; uv = [(i/nx, j/ny) for j in range(ny+1) for i in range(nx+1)]
+o_ = mesh('schnitz', vs, [(j*(nx+1)+i, j*(nx+1)+i+1, (j+1)*(nx+1)+i+1, (j+1)*(nx+1)+i) for j in range(ny) for i in range(nx)], tm, uv); o_.data.shade_smooth(); box(0, 0, .305, 1.245, .845, .036, oak, .004)
+cyl(.38, .2, .375, .035, .08, white); cyl(-.42, -.22, .39, .03, .11, glass); 
+item('grill', 2, 7.35, -6.6, 0, 165); edel = mat('edelstahl', (.6,.61,.62), .28, 1); email = mat('email', (.018,.018,.02), .12, .1, coat=1)
+box(0, 0, .5, .86, .52, .72, email, .01); box(-.21, -.265, .48, .4, .02, .62, edel, .008); box(.21, -.265, .48, .4, .02, .62, edel, .008)
+for sx in (-1, 1): cyl(sx*.05, -.3, .55, .008, .34, chrome); box(sx*.72, 0, .885, .52, .48, .03, edel, .008); box(sx*.94, 0, .84, .02, .46, .06, email, .004); cyl(sx*.36, .18, .07, .07, .05, rub, (0,90,0), 32); cyl(sx*.36, -.18, .07, .07, .05, rub, (0,90,0), 32)
+box(0, -.02, .89, .9, .56, .07, edel, .01); box(0, -.3, .87, .88, .05, .11, edel, .012, (12,0,0))
+for k in range(5): cyl(-.34+k*.17, -.335, .87, .028, .035, email, (78,0,0), 32); cyl(-.34+k*.17, -.327, .87, .036, .012, chrome, (78,0,0), 32)
+vs = []; n = 16
+for sx in (-1, 1):
+    for q in range(n+1): a = math.pi*q/n; vs.append((sx*.44, -math.cos(a)*.27, .93+math.sin(a)**.8*.3))
+mesh('haube', vs, [(q, n+1+q, n+2+q, q+1) for q in range(n)]+[tuple(range(n+1)), tuple(range(2*n+1, n, -1))], email, smooth=True).modifiers.new('e', 'EDGE_SPLIT').split_angle = .6
+cyl(0, -.335, 1.06, .014, .66, chrome, (0,90,0)); [box(sx*.31, -.3, 1.06, .02, .07, .03, edel, .004) for sx in (-1, 1)]; cyl(0, -.235, 1.16, .045, .02, chrome, (52,0,0), 32); cyl(0, -.247, 1.17, .037, .006, white, (52,0,0), 32)
+box(.72, .04, .912, .34, .24, .02, oak, .006); cyl(-.72, -.05, .95, .035, .1, red); tube([(-.62,.15,.91),(-.85,.05,.93)], .008, chrome); tube([(-.6,.1,.91),(-.85,.0,.93)], .008, chrome)
+item('klimmzug', 2, 11.5, -2.7, 0, 200); box(0, -.1, .012, 1.5, 1.6, .024, rubber, .003)
+for sx in (-1, 1):
+    box(sx*.5, 0, .055, .07, 1.25, .06, blk, .006); box(sx*.5, .28, 1.2, .07, .07, 2.3, blk, .006); box(sx*.5, .02, .4, .05, .05, .82, blk, .005, (-38,0,0)); box(sx*.5, .05, 2.28, .06, .5, .06, blk, .006)
+    box(sx*.29, -.1, 1.18, .05, .72, .05, blk, .006); box(sx*.4, .26, 1.18, .24, .06, .06, blk, .005); cyl(sx*.29, -.33, 1.22, .022, .26, rub, (90,0,0)); box(sx*.29, .06, 1.24, .12, .3, .05, leather, .02)
+    tube([(sx*.45,-.2,2.3),(sx*.62,-.2,2.27),(sx*.74,-.2,2.17)], .017, blk, sm=True); cyl(sx*.18, -.02, 2.3, .017, .36, rub, (90,0,0)); cyl(sx*.66, -.2, 2.24, .022, .14, rub, (0,-60*sx,0))
+box(0, .28, .3, 1.0, .06, .06, blk, .006); box(0, .28, 2.3, 1.06, .06, .06, blk, .006); cyl(0, -.2, 2.3, .017, 1.0, chrome, (0,90,0)); box(0, .19, 1.45, .32, .08, .5, leather, .03, seg=4); box(0, .25, 1.45, .9, .04, .06, blk, .004)
+item('kuehl', 1, 4.15, 19.45); kf = mat('kuehlblau', (.02,.045,.11), .22, .05, coat=1); box(0, .02, .47, .54, .5, .82, kf, .06, seg=5); box(0, -.245, .47, .53, .05, .8, kf, .024, seg=5); box(.17, -.29, .6, .022, .03, .24, chrome, .008); box(-.08, -.273, .76, .16, .008, .03, chrome, .003)
+for sx in (-1, 1): cyl(sx*.2, -.15, .03, .02, .06, blk); cyl(sx*.2, .2, .03, .02, .06, blk)
+cyl(-.12, .05, .945, .05, .13, glass); box(.1, .05, .91, .2, .15, .06, oak, .01)
 for i, x in enumerate((8.6, 9.7, 10.8)): item('beet%d' % i, 2, x, -.7); ph('planter_box_01', 0, 0); ph('shrub_02', 0, 0, .25, i*80, .34, pick='_a')
 for o in [o for o in ITEMS.objects if o.name.startswith(('I_grill','I_pick','I_beet'))]: pass
 PAR = None
@@ -771,7 +877,7 @@ l = bpy.data.lights.new('SUN', 'SUN'); l.energy = 5; l.angle = .009; l.color = (
 o.rotation_euler = Vector((-.62, -.48, .62)).to_track_quat('Z', 'Y').to_euler(); o['g'] = 'sun'
 bpy.context.view_layer.update()
 print('objects', len(bpy.data.objects), 'tris', sum(len(o.data.loop_triangles) or len(o.data.polygons)*2 for o in bpy.data.objects if o.type == 'MESH'))
-import json, pathlib
+import json, pathlib, re
 _t = (pathlib.Path(__file__).parent/'../site/js/plans.js').read_text(); _p = json.loads(_t[_t.index('=[')+1:_t.rindex(';')])[0]['L']
 for _i, (_x, _y, _r, _e) in _p.items(): _o = bpy.data.objects['I_'+_i]; _o.location = (_x, _y, MZ if _e else 0); _o.rotation_euler = (0, 0, math.radians(_r))
 bpy.context.view_layer.update()

@@ -1,26 +1,26 @@
 // Alle Gegenstaende der Halle. p = Preis gebraucht/guenstig in Euro (Schaetzung, ausser src), have = schon vorhanden
 export const PHASES=['Leer','Start','Nach 6 Monaten','Vollausbau'];
 export const ITEMS={
-fotoecke:{n:'Greenscreen zum Runterrollen',p:80,s:'1,9 × 2,2 m',t:'Rollt in zwei Sekunden runter und verschwindet oben in der Rolle.',q:'greenscreen',z:'Film'},
-hocker:{n:'Klapphocker',p:15,s:'0,4 m',t:'Platz vor dem Greenscreen.',q:'klapphocker',z:'Film'},
-hockerwand:{n:'Klapphocker an der Wand',p:0,dup:1,s:'0,4 × 0,1 m',t:'Hier hängt der Hocker, wenn der Greenscreen weg ist.',z:'Film'},
+fotoecke:{n:'Weiße Fotowand zum Runterrollen',p:70,s:'1,9 × 2,2 m',t:'Rollt in zwei Sekunden runter und verschwindet oben in der Rolle.',q:'fotohintergrund-weiß',z:'Film'},
+hocker:{n:'Klappstuhl',p:20,s:'0,4 m',t:'Steht vor der weißen Fotowand, sobald sie unten ist.',q:'klappstuhl',z:'Film'},
+hockerwand:{n:'Klappstuhl an der Wand',p:0,dup:1,s:'0,4 × 0,1 m',t:'Hier hängt der Stuhl, wenn die Fotowand weg ist.',z:'Film'},
 loescher1:{n:'Feuerlöscher am Eingang',p:45,s:'6 l, Wandhalter',t:'Hängt neben der Tür, nichts steht im Weg.',z:'Sicherheit'},
 loescher2:{n:'Feuerlöscher an der Werkstatt',p:45,s:'6 l, Wandhalter',t:'Direkt neben der Holzstation.',z:'Sicherheit'},
-dart:{n:'Dartscheibe',p:0,have:1,s:'2,37 m Abstand',t:'Neben den Werktischen, mit freier Wurfbahn und Linie am Boden.',z:'Mitte'},
+uhr:{n:'Klappzahlenuhr',p:90,s:'1,6 × 0,8 m',t:'Retro-Uhr am Geländer. Zeigt hier die echte Uhrzeit.',q:'klappzahlenuhr',z:'Mitte'},
 bild1:{n:'Bild „Berge“',p:30,s:'1,3 × 0,9 m',t:'Hängt über den beiden Setups.',q:'leinwand-bild',z:'Mitte'},
-bild2:{n:'Bild „Formen“',p:60,s:'2 × 1,2 m',t:'Das große Bild an der Ziegelwand neben den Werktischen.',q:'leinwand-bild-gross',z:'Mitte'},
+bild2:{n:'Bild „Die große Welle“',p:60,s:'1,9 × 1,3 m',t:'Hokusais Holzschnitt groß auf Leinwand. Gemeinfrei, du darfst ihn selbst drucken lassen.',q:'leinwand-bild-gross',z:'Mitte'},
 bild3:{n:'Bild „Blatt“',p:20,s:'0,6 × 0,9 m',t:'Hochformat in der Lounge.',q:'leinwand-bild',z:'Lounge'},
 buehne:{n:'Quick-Jack unter dem Auto',p:1700,s:'2 Rahmen, je 1,78 × 0,28 m',t:'Hebt das Auto etwa 60 cm hoch und kommt danach wieder weg.',q:'quick-jack',z:'Auto'},
 buehnewand:{n:'Quick-Jack an der Wand',p:0,dup:1,s:'1,8 × 0,15 m',t:'Hier hängen die Rahmen, wenn das Auto nicht aufgebockt ist.',z:'Auto'},
 gym:{n:'Wand-Gym',p:420,s:'2,4 × 1,6 m',t:'Rack mit Klimmzugstange, das an die Wand klappt. Scheiben hängen daneben.',q:'klapp-rack',z:'Gym'},
-gymmatte:{n:'Trainingsfläche auf dem Stellplatz',p:140,s:'3 × 4 m',t:'Bank, Kettlebells und Matten. Liegt nur da, wenn das Auto weg ist.',q:'gummimatten-gym',z:'Gym'},
+gymmatte:{n:'Trainingsfläche auf dem Stellplatz',p:180,s:'3 × 4 m',t:'Bank, Kettlebells, Blackroll und elastische Bänder. Liegt nur da, wenn das Auto weg ist.',q:'gummimatten-gym',z:'Gym'},
 absaugung:{n:'Zyklon-Absaugung',p:190,s:'0,85 × 0,7 × 2,2 m',t:'Holt Späne und Staub in eine Tonne, statt sie im Raum zu verteilen.',q:'zyklonabscheider-absauganlage',z:'Holz'},
 rohre:{n:'Absaugrohre',p:120,s:'4 m Wandrohr, 3 Anschlüsse',t:'Festes Rohr über Kopf zu Säge, Werkbank und Bohrer. Kein Schlauch am Boden.',q:'wickelfalzrohr',z:'Holz'},
 multi1:{n:'Werktisch 1, rollbar',p:80,s:'1,8 × 0,8 m',t:'Handwerken, Montage oder einfach Laptop. Mit Schraubstock.',q:'werktisch',z:'Werktische'},
 multi2:{n:'Werktisch 2, rollbar',p:80,s:'1,8 × 0,8 m',t:'Mit Schneidmatte für Kleinteile, Elektronik und Bausätze.',q:'werktisch',z:'Werktische'},
 film:{n:'Film-Setup',p:180,s:'1,6 × 0,75 m',t:'Schreibtisch mit Kamera von oben, Licht und Mikrofon.',q:'schreibtisch-eiche',z:'Setups'},
 dunkel:{n:'Verdunkelung',p:220,s:'5 Fenster',t:'Blickdichte Rollos für alle Fenster der Ebene.',q:'verdunkelungsrollo',z:'Schlafen'},
-auto:{n:'Stellplatz mit Auto',p:0,have:1,s:'5 × 2,5 m',t:'Fester Platz hinter dem Tor. Weiße Linien halten den Weg frei.',z:'Auto'},
+auto:{n:'Toyota Supra auf dem Stellplatz',p:0,have:1,s:'5 × 2,5 m',t:'Supra MK4 in Dunkelblau. Weiße Linien halten den Weg frei.',z:'Auto'},
 presse:{n:'Transferpresse 40 × 50',p:500,s:'1,5 × 0,75 m',t:'Bedruckt Shirts mit zugekauften DTF-Transfers. Rohlinge liegen direkt darunter.',q:'transferpresse',z:'Textil',src:1},
 naehen:{n:'Nähplatz',p:150,s:'1,35 × 0,7 m',t:'Eigene Kleidung, Upcycling, Reparaturen und Labels.',q:'nähmaschine-metall',z:'Textil'},
 drucker1:{n:'3D-Drucker 1, geschlossen',p:599,s:'1,5 × 0,55 m',t:'Der wichtigste Geldbringer am Anfang: Halter, Clips, Lampen. Mit Mehrfarbsystem.',q:'bambu-lab-p1s',z:'3D-Druck',src:1},
@@ -40,9 +40,9 @@ desk1:{n:'Arbeitsplatz 1',p:110,s:'1,6 × 0,75 m',t:'Zwei Monitore, vorhandener 
 desk2:{n:'Arbeitsplatz 2',p:110,s:'1,6 × 0,75 m',t:'Für Produktfotos, Listings und Druckvorlagen.',q:'schreibtisch-eiche',z:'Setups'},
 leiter:{n:'Klappleiter',p:20,s:'0,5 × 0,4 m zugeklappt',t:'Lehnt an der Wand, wenn du sie nicht brauchst.',q:'holzleiter',z:'Holz'},
 pflanze2:{n:'Pflanze oben',p:15,s:'0,7 m',t:'Etwas Grün am Geländer.',z:'Lager und Foto'},
-werkbank:{n:'Werkbank mit Werkzeugwand',p:130,s:'3 × 0,75 m',t:'Montage, Schleifen, Reparieren. Handwerkzeug ist vorhanden.',q:'werkbank',z:'Holz'},
+werkbank:{n:'Werkbank mit Werkzeugwand',p:130,s:'3 × 0,75 m',t:'Jedes Werkzeug hat seinen Platz, Kleinteile sind in Boxen und Gläsern.',q:'werkbank',z:'Holz'},
 werkwagen:{n:'Werkzeugwagen',p:120,s:'0,9 × 0,55 m',t:'Fünf Schubladen, Holzplatte, Rollen mit Bremse.',q:'werkstattwagen',z:'Holz'},
-holz:{n:'Holzlager',p:60,s:'1,8 × 0,3 m',t:'Platten und Leisten stehend.',q:'multiplex-reste',z:'Holz'},
+holz:{n:'Holzlager',p:60,s:'1,2 × 0,3 m',t:'Platten, Zuschnitte und Leisten stehen sortiert in drei Fächern.',q:'multiplex-reste',z:'Holz'},
 saege:{n:'Tischkreissäge',p:350,s:'1,5 × 0,75 m',t:'Für Bausätze und Einbauten. Nur mit Einweisung, Schiebestock und Schutzhaube.',q:'tischkreissäge',z:'Holz'},
 bohrer:{n:'Ständerbohrmaschine',p:120,s:'0,5 × 0,6 m',t:'Saubere Bohrungen für Lampen und Bausätze.',q:'ständerbohrmaschine',z:'Holz'},
 druckfarm:{n:'3D-Drucker 2 bis 4',p:1100,s:'1,5 × 0,55 m',t:'Erst kaufen, wenn Drucker 1 fast täglich ausgelastet ist.',q:'bambu-lab',z:'3D-Druck'},
@@ -56,8 +56,11 @@ regal_oben:{n:'Regal oben',p:60,s:'2 × 0,85 m',t:'Material, Muster und Bücher.
 leseecke:{n:'Lesesessel mit Tisch',p:60,s:'1,5 × 1 m',t:'Dein Leseplatz auf dem grünen Teppich.',q:'lounge-sessel',z:'Schlafen'},
 teppich2:{n:'Grüner Teppich',p:45,s:'2,4 × 1,7 m',t:'Dämpft Schritte.',q:'teppich',z:'Schlafen'},
 pflanze3:{n:'Pflanze an der Leseecke',p:15,s:'0,7 m',t:'Mehr Grün oben.',z:'Schlafen'},
-grill:{n:'Feuertonne',p:20,s:'0,6 m',t:'Nur mit Abstand zum Gebäude und Erlaubnis des Vermieters.',q:'feuertonne',z:'Hof'},
-picknick:{n:'Picknicktisch',p:60,s:'2,2 × 3 m',t:'Mittagspause und Sommerabende.',q:'picknicktisch',z:'Hof'},
+grill:{n:'Gasgrill, 4 Brenner mit Seitenkocher',p:250,s:'1,9 × 0,6 m',t:'Edelstahl, Deckel mit Thermometer, zwei Ablagen. Preis gebraucht geschätzt.',q:'gasgrill-4-brenner',z:'Hof'},
+hofcouch:{n:'Palettencouch mit Schnitzfront',p:160,s:'3,7 × 2,1 m',t:'Eckcouch für 4 bis 6 Leute, selbst gebaut. Teuer sind nur die Polster.',q:'palettenkissen',z:'Hof'},
+hoftisch:{n:'Palettentisch mit geschnitzter Platte',p:40,s:'1,2 × 0,8 m',t:'Zwei Paletten, Platte mit gefrästem Sonnen- und Wellenmuster.',q:'europalette',z:'Hof'},
+klimmzug:{n:'Klimmzug- und Dipstation',p:120,s:'1,5 × 1,6 m',t:'Beides in einem Gestell, auf einer Gummimatte.',q:'klimmzugstation',z:'Hof'},
+kuehl:{n:'Kleiner Kühlschrank',p:80,s:'0,55 × 0,55 m',t:'Steht direkt neben der Küchenzeile.',q:'kühlschrank-klein',z:'Küche'},
 beet0:{n:'Pflanzkasten 1',p:20,s:'0,9 m',t:'Grün vor dem Fenster.',z:'Hof'},beet1:{n:'Pflanzkasten 2',p:20,s:'0,9 m',t:'Grün vor dem Fenster.',z:'Hof'},beet2:{n:'Pflanzkasten 3',p:20,s:'0,9 m',t:'Grün vor dem Fenster.',z:'Hof'},
 schweissen:{opt:1,n:'Schweißplatz',p:600,s:'2,4 × 1,2 m',t:'Mit Vorhang und Abstand zum Holz. Versicherung und Vermieter vorher fragen.',q:'schweißgerät',z:'Auto'},
 kueche:{n:'Küchenzeile',p:400,s:'2,8 × 0,6 m',t:'Optional. Wasser und Abwasser müssen schon in der Nähe liegen.',q:'küchenzeile',z:'Küche'},
@@ -68,7 +71,7 @@ roll1:{n:'Rollwand zum Rest der Ebene',p:180,s:'5,5 × 2,1 m',t:'Trennt den Schl
 roll2:{n:'Rollwand am Geländer',p:160,s:'4,7 × 2,1 m',t:'Schließt den Schlafbereich zur Halle hin.',q:'raumteiler-rollo',z:'Schlafen'},
 desk4:{opt:1,n:'Arbeitsplatz 4',p:140,s:'1,6 × 0,75 m',t:'Vierter Platz für die Crew.',q:'schreibtisch',z:'Setups'}};
 export const EXTRA=[['Feuerlöscher, Rauchmelder, Verbandkasten',140],['Kleinmaterial Strom und Holz',150],['Erstes Material: Rohlinge, Filament, Transfers',350]];
-export const PH={"auto": 1, "presse": 1, "naehen": 1, "drucker1": 1, "packen": 1, "lager1": 1, "sackkarre": 1, "kartons": 1, "teppich": 1, "couch": 1, "sessel": 1, "sessel2": 1, "couchtisch": 1, "beamer": 1, "pflanze1": 1, "desk1": 1, "desk2": 1, "leiter": 1, "pflanze2": 1, "werkbank": 1, "werkwagen": 1, "holz": 1, "saege": 2, "absaugung": 2, "bohrer": 2, "druckfarm": 2, "detailing": 2, "gym": 2, "shirtstange": 2, "zuschnitt": 2, "desk3": 2, "lager2": 2, "tafel": 1, "regal_oben": 2, "leseecke": 2, "teppich2": 2, "fotoecke": 2, "pflanze3": 2, "grill": 2, "picknick": 2, "beet0": 2, "beet1": 2, "beet2": 2, "buehne": 2, "schweissen": 3, "kueche": 3, "dusche": 3, "bett": 3, "matten": 3, "desk4": 3, "projektor": 1, "roll1": 3, "roll2": 3, "buehnewand": 2, "gymmatte": 2, "rohre": 2, "multi1": 1, "multi2": 1, "film": 1, "hocker": 2, "hockerwand": 2, "loescher1": 1, "loescher2": 1, "dart": 1, "bild1": 2, "bild2": 2, "bild3": 2, "dunkel": 2};
+export const PH={"uhr": 2, "kuehl": 2, "hofcouch": 3, "hoftisch": 3, "klimmzug": 3, "auto": 1, "presse": 1, "naehen": 1, "drucker1": 1, "packen": 1, "lager1": 1, "sackkarre": 1, "kartons": 1, "teppich": 1, "couch": 1, "sessel": 1, "sessel2": 1, "couchtisch": 1, "beamer": 1, "pflanze1": 1, "desk1": 1, "desk2": 1, "leiter": 1, "pflanze2": 1, "werkbank": 1, "werkwagen": 1, "holz": 1, "saege": 2, "absaugung": 2, "bohrer": 2, "druckfarm": 2, "detailing": 2, "gym": 2, "shirtstange": 2, "zuschnitt": 2, "desk3": 2, "lager2": 2, "tafel": 1, "regal_oben": 2, "leseecke": 2, "teppich2": 2, "fotoecke": 2, "pflanze3": 2, "grill": 2, "beet0": 2, "beet1": 2, "beet2": 2, "buehne": 2, "schweissen": 3, "kueche": 3, "dusche": 3, "bett": 3, "matten": 3, "desk4": 3, "projektor": 1, "roll1": 3, "roll2": 3, "buehnewand": 2, "gymmatte": 2, "rohre": 2, "multi1": 1, "multi2": 1, "film": 1, "hocker": 2, "hockerwand": 2, "loescher1": 1, "loescher2": 1, "bild1": 2, "bild2": 2, "bild3": 2, "dunkel": 2};
 
 // Sniping-Liste: [Suchwort, Name, Höchstpreis, guter Preis heißt, worauf achten]
 export const SNIPE=[

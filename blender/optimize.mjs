@@ -5,7 +5,7 @@ const [i,o]=process.argv.slice(2);await MeshoptEncoder.ready;
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder});
 const d=await io.read(i);const hall=/halle\.glb$/.test(i);const home=new Map(d.getRoot().listNodes().map(n=>[n.getName(),{t:n.getTranslation(),r:n.getRotation()}]));
 await d.transform(F.dedup(),F.prune({keepAttributes:true}));
-const big=/sofa|covered|mid_century|rug|E_scr|E_beamer/;const col=new Set(),arch=new Set();
+const big=/sofa|welle|flipuhr|schnitz|whiteb|tafel|mid_century|rug|E_scr|E_beamer/;const col=new Set(),arch=new Set();
 for(const m of d.getRoot().listMaterials()){const t=m.getBaseColorTexture();if(t)col.add(t);if(hall&&/^(brick|floor|deck|plaster|roof)$/.test(m.getName()))arch.add(t)}
 await Promise.all(d.getRoot().listTextures().map(async t=>{const n=t.getName()+t.getURI();let s=arch.has(t)?2048:hall?1024:big.test(n)&&col.has(t)?1024:512;
  const b=await sharp(t.getImage()).resize(s,s,{fit:'inside',withoutEnlargement:true}).webp({quality:col.has(t)?80:74}).toBuffer();t.setImage(b).setMimeType('image/webp')}));

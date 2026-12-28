@@ -10,7 +10,8 @@ VIEW = {
  'gym': ((6.0,1.2,1.6),(1.2,6.4,.8),19,'arbeit',.4,3), 'lounge': ((5.0,14.75,4.5),(2.3,19.6,3.75),17,'abend',2.0,3), 'whiteboard': ((5.2,10.2,1.65),(.1,11.6,1.75),19,'arbeit',.4,3),
  'film': ((10.3,14.75,4.6),(8.0,19,3.6),16,'abend',2.3,3), 'schlaf': ((7.7,16.9,4.6),(11.4,17.0,3.35),14.5,'abend',2.3,3),
  'werkstatt': ((6.6,4.4,1.7),(11.8,8.8,1.3),17,'tag',1.0,3), 'versand': ((7.6,4.6,1.7),(10.8,1.2,1.0),18,'arbeit',.4,3),
- 'textil': ((6.75,14.3,1.65),(11.4,16.2,.9),17,'arbeit',.5,3), 'setups': ((4.7,14.6,1.6),(.9,16.9,.95),17,'arbeit',.5,3), 'regen': ((3.4,-7.5,1.5),(4.4,8,2.3),22,'regen',2.4,3),
+ 'textil': ((6.75,14.3,1.65),(11.4,16.2,.9),17,'arbeit',.5,3), 'setups': ((4.7,14.6,1.6),(.9,16.9,.95),17,'arbeit',.5,3), 'hof': ((6.3,-1.6,1.9),(10.4,-6.4,.55),20,'tag',.5,3), 'uhr': ((8.6,7.6,1.7),(8.9,14,3.1),24,'arbeit',.5,3), 'auto': ((6.3,.9,1.35),(2.6,3.9,.6),21,'arbeit',.5,3),
+ 'regen': ((3.4,-7.5,1.5),(4.4,8,2.3),22,'regen',2.4,3),
  'oben': ((6,10,33),(6,10,0),40,'arbeit',.5,3)}
 S.render.engine = 'CYCLES'; C = S.cycles; C.samples = int(SP); C.use_denoising = True; C.denoiser = 'OPENIMAGEDENOISE'; C.adaptive_threshold = .03
 C.max_bounces = 8; C.diffuse_bounces = 5; C.transparent_max_bounces = 12; C.caustics_reflective = C.caustics_refractive = False; C.sample_clamp_indirect = 6
